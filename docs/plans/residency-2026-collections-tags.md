@@ -1,6 +1,6 @@
 # Plan: Residency 2026, collections, tags and filtering
 
-Branch: `residency-collections-tags`. Status: Phase 0 done. Phase 1 not started.
+Branch: `residency-collections-tags`. Status: Phases 0 and 1 done. Phase 2 not started.
 
 ## Goals
 
@@ -22,6 +22,9 @@ Not ticked in the draft. Assumed, because decisions 4 and 5 read collections fro
 - `collections.json` at the repo root, validated by `schema/collections.schema.json`.
 - Each collection: `id`, `title`, `description`, optional `url` (showcase page), `featured` (boolean), `projects` (ordered list of project ids).
 - `validate.mjs` errors when a listed id has no `projects/<id>.json`, or when an id is listed twice in one collection.
+- Collection ids `all` and `community` are reserved, because the page uses them for tabs.
+- `collections.json` is checked only against `projects/`. Any other `--dir` (fixtures, `check-repos.yml`) skips it unless `--collections <file>` is passed. `validate.mjs` and `build-site.mjs` both take the flag.
+- `validate.yml` also runs on PRs that change only `collections.json`.
 - `build-site.mjs` exports `collections` at the top level of `dist/projects.json` and adds `collections: [...]` to each member project.
 - Next cohort: add `residency-2027` with `featured: true` and set `residency-2026` to `featured: false`. A non-featured collection keeps its tab.
 - Protection: add `/collections.json` to `.github/CODEOWNERS`. `@Synthux-Academy/maintainers` is a real team with the `maintain` role, and the `main` ruleset already requires code owner review (see open point 2).
@@ -231,12 +234,12 @@ Monorepo entry:
 - [x] Settle open points 1 and 2: README and CONTRIBUTING testing statement, CODEOWNERS TODO removed.
 
 ### Phase 1: schema and validation
-- [ ] `schema/project.schema.json`: add optional `tags` (enum, 1 to 4, unique) and optional `path`.
-- [ ] Add `schema/collections.schema.json` and `collections.json`. Add `/collections.json` to `.github/CODEOWNERS`.
-- [ ] `scripts/lib.mjs`: validate `collections.json` against `projects/`, key duplicates on `repo + path + platform`, readable Ajv messages for `tags` and `path`.
-- [ ] `scripts/hosts.mjs`: for `path` entries, check the folder and its README, skip releases.
-- [ ] `test/fixtures/broken/extra-prop.json`: switch the unknown key from `"tags"` to `"banana"`. Add pass and fail fixtures for `tags`, `path` and `collections.json`.
-- [ ] Update `templates/example-project.json`, `CONTRIBUTING.md` (field reference) and `README.md`.
+- [x] `schema/project.schema.json`: add optional `tags` (enum, 1 to 4, unique) and optional `path`.
+- [x] Add `schema/collections.schema.json` and `collections.json` (empty until Phase 2). Add `/collections.json` to `.github/CODEOWNERS`.
+- [x] `scripts/lib.mjs`: validate `collections.json` against `projects/`, key duplicates on `repo + path + platform`, readable Ajv messages for `tags` and `path`.
+- [x] `scripts/hosts.mjs`: for `path` entries, check the folder and its README, skip releases. Checked against the real `touchtape/` and `touch-ping/` folders.
+- [x] `test/fixtures/broken/extra-prop.json`: switch the unknown key from `"tags"` to `"banana"`. Add pass and fail fixtures for `tags`, `path` and `collections.json`.
+- [x] Update `templates/example-project.json`, `CONTRIBUTING.md` (field reference) and `README.md`.
 
 ### Phase 2: project data
 - [ ] Add the 8 Residency 2026 entries (single-line descriptions, max 200 characters).

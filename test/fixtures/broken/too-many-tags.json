@@ -1,0 +1,1 @@
+{ "schema_version": 1, "name": "X", "description": "d", "author": { "name": "A" }, "id": "too-many-tags", "repo": "https://github.com/a/too-many", "platform": "touch", "tags": ["synth", "fx", "drum", "midi", "drone"] }

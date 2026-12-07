@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { escapeHtml } from '../scripts/lib.mjs';
+import { escapeHtml, getSchemaValidator } from '../scripts/lib.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const fixture = (name) => path.join(ROOT, 'test', 'fixtures', name);
@@ -16,9 +16,9 @@ function run(script, ...args) {
   return spawnSync(process.execPath, [path.join(ROOT, 'scripts', script), ...args], { cwd: ROOT, env, encoding: 'utf8' });
 }
 
-function build(dir) {
+function build(dir, ...extra) {
   const out = mkdtempSync(path.join(tmpdir(), 'synthux-site-'));
-  const res = run('build-site.mjs', '--dir', dir, '--out', out);
+  const res = run('build-site.mjs', '--dir', dir, '--out', out, ...extra);
   return { res, out, html: res.status === 0 ? readFileSync(path.join(out, 'index.html'), 'utf8') : '' };
 }
 
@@ -43,7 +43,7 @@ test('broken entries report every problem in one run', () => {
   const expected = [
     /Bad_Slug\.json: \/id must match pattern/,
     /bad-repo\.json: \/repo must not end in "\.git"/,
-    /extra-prop\.json: \/ has unknown property "tags"/,
+    /extra-prop\.json: \/ has unknown property "banana"/,
     /id-mismatch\.json: \/id must equal the filename/,
     /missing-field\.json: \/ is missing required property "description"/,
     /not-json\.json: invalid JSON/,
@@ -51,10 +51,70 @@ test('broken entries report every problem in one run', () => {
     /unknown-platform\.json: \/platform must be one of/,
     /dup-b\.json: \/repo .* is already listed for platform "touch"/,
     /unsupported-host\.json: \/repo must look like https:\/\/github\.com/,
+    /unknown-tag\.json: \/tags\/1 "banjo" is not a known tag\. Use one of: synth, fx,/,
+    /dup-tag\.json: \/tags lists "fx" more than once/,
+    /too-many-tags\.json: \/tags must list 1 to 4 tags/,
+    /bad-path\.json: \/path must be a folder relative to the repository root/,
+    /mono-c\.json: \/repo https:\/\/github\.com\/A\/Mono with \/path "touchtape" is already listed for platform "touch" in test\/fixtures\/broken\/mono-a\.json/,
   ];
   for (const re of expected) assert.match(res.stderr, re);
-  // Same repo on a different platform is allowed.
+  // Same repo on a different platform is allowed, and so is a different folder of one repo.
   assert.doesNotMatch(res.stderr, /dup-c\.json/);
+  assert.doesNotMatch(res.stderr, /mono-b\.json/);
+});
+
+test('path accepts relative folders and rejects anything that could leave the repository', async () => {
+  const validate = await getSchemaValidator();
+  const entry = (p) => ({
+    schema_version: 1, id: 'x-x', name: 'X', description: 'd', author: { name: 'A' },
+    repo: 'https://github.com/a/b', path: p, platform: 'touch',
+  });
+  for (const ok of ['touchtape', 'touch-ping', 'firmware/touch', 'v1.2/build_3']) {
+    assert.equal(validate(entry(ok)), true, ok);
+  }
+  for (const bad of ['', '/touchtape', 'touchtape/', '..', '../up', 'a/../b', 'a//b', '.hidden', 'a/.git', 'with space', 'a\\b', 'tree/main?x=1']) {
+    assert.equal(validate(entry(bad)), false, JSON.stringify(bad));
+  }
+});
+
+test('tags and path entries validate and build', () => {
+  const res = run('validate.mjs', '--offline', '--dir', fixture('tagged'));
+  assert.equal(res.status, 0, res.stdout + res.stderr);
+  const { res: built, out } = build(fixture('tagged'));
+  assert.equal(built.status, 0, built.stderr);
+  rmSync(out, { recursive: true });
+});
+
+test('a valid collections file passes against its projects directory', () => {
+  const res = run('validate.mjs', '--offline', '--dir', fixture('tagged'), '--collections', fixture('collections/valid.json'));
+  assert.equal(res.status, 0, res.stdout + res.stderr);
+  assert.match(res.stdout, /Checked 3 valid entries and 2 valid collection\(s\)/);
+});
+
+test('a broken collections file reports every problem in one run', () => {
+  const res = run('validate.mjs', '--offline', '--dir', fixture('tagged'), '--collections', fixture('collections/broken.json'));
+  assert.equal(res.status, 1);
+  const expected = [
+    /broken\.json: \/collections\/0\/projects lists "plain" more than once/,
+    /broken\.json: \/collections\/0\/projects\/1 "missing-one" has no entry: expected test\/fixtures\/tagged\/missing-one\.json/,
+    /broken\.json: \/collections\/1\/id "cohort-a" is already used by \/collections\/0/,
+    /broken\.json: \/collections\/2\/id must not be "all" or "community"/,
+    /broken\.json: \/collections\/2 has unknown property "colour"/,
+    /broken\.json: \/collections\/3\/projects must list at least one project id/,
+    /broken\.json: \/collections\/3\/url must start with https:\/\//,
+    /broken\.json: \/collections\/3\/featured must be boolean/,
+  ];
+  for (const re of expected) assert.match(res.stderr, re);
+  const { res: built } = build(fixture('tagged'), '--collections', fixture('collections/broken.json'));
+  assert.equal(built.status, 1);
+});
+
+test('collections file is required once given, and other directories skip the root one', () => {
+  const missing = run('validate.mjs', '--offline', '--dir', fixture('tagged'), '--collections', fixture('collections/nope.json'));
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /nope\.json: cannot read collections file/);
+  // Without --collections, a fixture directory is not checked against the root collections.json.
+  assert.match(run('validate.mjs', '--offline', '--dir', fixture('tagged')).stdout, /and 0 valid collection\(s\)/);
 });
 
 test('GitHub annotations are emitted in Actions', () => {

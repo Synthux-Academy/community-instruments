@@ -15,7 +15,7 @@ This repository is a **community directory**: a list of projects made by communi
 Your project needs:
 
 - A **public repository** on [GitHub](https://github.com) or [Codeberg](https://codeberg.org).
-- A **README** that explains what the project does and how to use it.
+- A **README** that explains what the project does and how to use it. If the project lives in a folder of a larger repository, that folder needs its own README (see `path` below).
 
 Recommended (not required yet):
 
@@ -40,11 +40,37 @@ You can do all of this in the GitHub web interface: in your fork, use "Add file 
 | `description` | yes | One line, up to 200 characters. No line breaks. |
 | `author.name` | yes | Your name or handle, up to 80 characters. |
 | `author.url` | no | A link to your homepage or profile. Must start with `https://`. |
-| `repo` | yes | Your repository URL, exactly like `https://github.com/you/your-project` or `https://codeberg.org/you/your-project`. No trailing `/`, no `.git`, no sub-paths. Other hosts aren't supported yet. |
+| `repo` | yes | Your repository URL, exactly like `https://github.com/you/your-project` or `https://codeberg.org/you/your-project`. No trailing `/`, no `.git`, no sub-paths (for a folder, use `path`). Other hosts aren't supported yet. |
+| `path` | no | Only for a project in a folder of a larger repository (a monorepo): the folder, relative to the repository root, such as `touchtape` or `firmware/touch`. No leading or trailing `/`, no `..`. Leave it out when the project has its own repository. |
 | `platform` | yes | One of `spotykach`, `touch`, `audrey` (see [Platforms](#9-platforms)). |
+| `tags` | no | 1 to 4 tags from the [list below](#tags), for example `["looper", "fx"]`. Leave it out if none fit. |
 | `firmware` | no | **Reserved for future flashing support; ignored for now.** You may leave it out. |
 
 Any other field is rejected, so typos are caught early.
+
+Collections such as Residency 2026 are not a field: maintainers keep them in `collections.json`. You don't need to edit it.
+
+### Tags
+
+Pick the tags that describe what the firmware does, most important first. Use lowercase, exactly as listed.
+
+| Tag | Use it for |
+|---|---|
+| `synth` | Plays notes or tones. |
+| `fx` | Processes incoming audio, including filters and filter banks. |
+| `sampler` | Records or loads samples and plays them back. |
+| `looper` | Records and repeats loops. |
+| `drum` | Drums and percussion. |
+| `sequencer` | Step or pattern sequencing. |
+| `granular` | Granular processing or synthesis. |
+| `drone` | Sustained tones and drones. |
+| `ambient` | Textures and soundscapes. |
+| `generative` | Plays on its own from rules or randomness. |
+| `experimental` | Unusual sounds or ways of playing. |
+| `midi` | Sends or receives MIDI. |
+| `utility` | Tools such as tuners, test or calibration firmware. |
+
+**Need a tag that isn't listed?** Open an issue. Adding one is a small change to the schema by a maintainer.
 
 ### Full example
 
@@ -56,8 +82,16 @@ Any other field is rejected, so typos are caught early.
   "description": "A one-line description of what this firmware does.",
   "author": { "name": "Jane Doe", "url": "https://example.com" },
   "repo": "https://github.com/janedoe/example-project",
-  "platform": "touch"
+  "platform": "touch",
+  "tags": ["synth", "fx"]
 }
+```
+
+A project in a folder of a larger repository adds `path`:
+
+```json
+"repo": "https://github.com/janedoe/my-firmwares",
+"path": "touch-synth",
 ```
 
 Optional reserved block (ignored by the site today):
@@ -78,14 +112,14 @@ When you open a pull request, a **Validate** check runs automatically. It verifi
 
 - your file is valid JSON and follows the format above (required fields, allowed values, no unknown fields);
 - the filename matches the `id`;
-- no other entry already lists the same repository for the same platform.
+- no other entry already lists the same repository (and the same `path`, if any) for the same platform.
 
 During review, a maintainer also runs a **repository check** that looks at your repository on GitHub or Codeberg. It verifies that:
 
 - your repository exists and is **public**;
-- your repository has a **README**.
+- your repository has a **README**. With `path`, the check looks for the folder and a README inside it instead.
 
-It also gives warnings (which don't block your PR) if your repository is archived or has no releases yet. If GitHub or Codeberg can't be reached, the result is a "could not verify" warning instead of a failure. You don't need to do anything to start it; if it finds a problem, the reviewer will tell you in the PR.
+It also gives warnings (which don't block your PR) if your repository is archived or has no releases yet. Entries with `path` skip the releases warning, because releases belong to the whole repository. If GitHub or Codeberg can't be reached, the result is a "could not verify" warning instead of a failure. You don't need to do anything to start it; if it finds a problem, the reviewer will tell you in the PR.
 
 **Reading the results:** if the check fails, open the **Files changed** tab of your PR. Problems are shown as red annotations directly on your file, for example:
 

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "mono-two",
+  "name": "Mono Two",
+  "description": "Second folder in the same repository, nested one level deeper.",
+  "author": { "name": "Someone" },
+  "repo": "https://github.com/someone/monorepo",
+  "path": "firmware/mono-two",
+  "platform": "touch",
+  "tags": ["drum", "fx", "experimental", "midi"]
+}

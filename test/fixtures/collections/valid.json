@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "collections": [
+    {
+      "id": "cohort-one",
+      "title": "Cohort One",
+      "description": "Two projects from a shared repository.",
+      "url": "https://example.com/cohort-one/",
+      "featured": true,
+      "projects": ["mono-two", "mono-one"]
+    },
+    {
+      "id": "cohort-zero",
+      "title": "Cohort Zero",
+      "description": "An older cohort. A project may be in more than one collection.",
+      "featured": false,
+      "projects": ["plain", "mono-one"]
+    }
+  ]
+}

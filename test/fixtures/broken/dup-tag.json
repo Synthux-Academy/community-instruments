@@ -1,0 +1,1 @@
+{ "schema_version": 1, "name": "X", "description": "d", "author": { "name": "A" }, "id": "dup-tag", "repo": "https://github.com/a/dup-tag", "platform": "touch", "tags": ["fx", "looper", "fx"] }

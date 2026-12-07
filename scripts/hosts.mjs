@@ -1,11 +1,20 @@
 // Online repository checks, one adapter per supported git host.
 //
 // Each adapter answers the same questions (exists and public, archived, has a
-// README, has a release) so validate.mjs can treat hosts uniformly. Only a 404
-// is a definitive failure; any other non-OK response or network error becomes
-// a "could not verify" warning so rate limits never fail a build.
+// README, has a release) so validate.mjs can treat hosts uniformly. An entry
+// with a `path` (a folder in a monorepo) is checked for that folder and its
+// README instead, and its releases are skipped: they are shared by every entry
+// in the repository. Only a 404 is a definitive failure; any other non-OK
+// response or network error becomes a "could not verify" warning so rate
+// limits never fail a build.
 
 const USER_AGENT = 'synthux-community-projects-validator';
+
+/** True when a contents listing holds a README file (any case, any extension). */
+const hasReadmeFile = (body) => Array.isArray(body) && body.some((f) => f.type === 'file' && /^readme(\..+)?$/i.test(f.name));
+
+/** Contents API path for a folder. GitHub and Forgejo share the same route. */
+const contentsPath = (base, folder) => `${base}/contents/${folder.split('/').map(encodeURIComponent).join('/')}`;
 
 /** Split a repo URL into { host, owner, name }. Assumes it passed the schema. */
 export function parseRepo(url) {
@@ -55,7 +64,7 @@ export const HOSTS = {
     repoPath: (owner, name) => `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`,
     // Forgejo has no /readme endpoint: list the root of the default branch instead.
     readmePath: (base) => `${base}/contents`,
-    readmeFound: (body) => Array.isArray(body) && body.some((f) => f.type === 'file' && /^readme(\..+)?$/i.test(f.name)),
+    readmeFound: hasReadmeFile,
     releasesPath: (base) => `${base}/releases?limit=1`,
   },
 };
@@ -97,6 +106,17 @@ export async function checkRepo({ file, data }, { tokens = {}, fetchImpl = fetch
   }
   if (repo.body.private) add('error', `/repo ${data.repo} is private; it must be public`);
   if (repo.body.archived) add('warning', `/repo ${data.repo} is archived`);
+
+  if (data.path) {
+    const where = `/path "${data.path}" in ${data.repo}`;
+    const folder = await api(contentsPath(base, data.path));
+    if (folder.status === 404) add('error', `${where} does not exist`);
+    else if (Array.isArray(folder.body)) {
+      if (!hasReadmeFile(folder.body)) add('error', `${where} has no README`);
+    } else if (folder.body) add('error', `${where} is a file, not a folder`);
+    else couldNotVerify(`folder "${data.path}"`, folder);
+    return out;
+  }
 
   const readme = await api(adapter.readmePath(base));
   // A 404 here means no README (GitHub) or an empty repository (Codeberg).

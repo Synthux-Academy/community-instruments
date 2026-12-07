@@ -5,5 +5,6 @@
   "description": "A one-line description of what this firmware does.",
   "author": { "name": "Jane Doe", "url": "https://example.com" },
   "repo": "https://github.com/janedoe/example-project",
-  "platform": "touch"
+  "platform": "touch",
+  "tags": ["synth", "fx"]
 }

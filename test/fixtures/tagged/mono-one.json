@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "mono-one",
+  "name": "Mono One",
+  "description": "First folder in a shared repository.",
+  "author": { "name": "Someone" },
+  "repo": "https://github.com/someone/monorepo",
+  "path": "mono-one",
+  "platform": "touch",
+  "tags": ["looper", "fx"]
+}

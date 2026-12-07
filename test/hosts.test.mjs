@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkRepo, parseRepo } from '../scripts/hosts.mjs';
 
-const entry = (repo) => ({ file: 'projects/x.json', data: { id: 'x', repo } });
+const entry = (repo, extra = {}) => ({ file: 'projects/x.json', data: { id: 'x', repo, ...extra } });
 
 /** Build a fetch stub from a map of URL -> [status, body]; unknown URLs 404. */
 function stubFetch(routes) {
@@ -102,4 +102,41 @@ test('GitHub: private repo and missing README are errors', async () => {
     'error: /repo https://github.com/alice/synth has no README',
   ]);
   assert.equal(calls[0].headers.Authorization, 'Bearer t');
+});
+
+test('path entry: folder with a README passes, and releases are not requested', async () => {
+  const cases = [
+    ['https://github.com/synthux/residency', 'https://api.github.com/repos/synthux/residency', { GITHUB_TOKEN: 't' }],
+    ['https://codeberg.org/synthux/residency', 'https://codeberg.org/api/v1/repos/synthux/residency', {}],
+  ];
+  for (const [repo, api, tokens] of cases) {
+    const { fetchImpl, calls } = stubFetch({
+      [api]: [200, { private: false, archived: false }],
+      [`${api}/contents/firmware/touch%20ping`]: [200, [{ type: 'file', name: 'main.cpp' }, { type: 'file', name: 'Readme.md' }]],
+    });
+    const problems = await checkRepo(entry(repo, { path: 'firmware/touch ping' }), { fetchImpl, tokens });
+    assert.deepEqual(problems, [], repo);
+    assert.deepEqual(calls.map((c) => c.url), [api, `${api}/contents/firmware/touch%20ping`], repo);
+  }
+});
+
+test('path entry: missing folder, folder without README and a file path are errors', async () => {
+  const api = 'https://api.github.com/repos/synthux/residency';
+  const tokens = { GITHUB_TOKEN: 't' };
+  const { fetchImpl } = stubFetch({
+    [api]: [200, {}],
+    [`${api}/contents/no-readme`]: [200, [{ type: 'dir', name: 'readme' }, { type: 'file', name: 'x.bin' }]],
+    [`${api}/contents/a-file`]: [200, { type: 'file', name: 'a-file' }],
+  });
+  const check = async (p) => messages(await checkRepo(entry('https://github.com/synthux/residency', { path: p }), { fetchImpl, tokens }));
+  assert.deepEqual(await check('gone'), ['error: /path "gone" in https://github.com/synthux/residency does not exist']);
+  assert.deepEqual(await check('no-readme'), ['error: /path "no-readme" in https://github.com/synthux/residency has no README']);
+  assert.deepEqual(await check('a-file'), ['error: /path "a-file" in https://github.com/synthux/residency is a file, not a folder']);
+});
+
+test('path entry: rate limits on the folder only warn', async () => {
+  const api = 'https://api.github.com/repos/synthux/residency';
+  const { fetchImpl } = stubFetch({ [api]: [200, {}], [`${api}/contents/touchtape`]: [403, null] });
+  const m = messages(await checkRepo(entry('https://github.com/synthux/residency', { path: 'touchtape' }), { fetchImpl, tokens: { GITHUB_TOKEN: 't' } }));
+  assert.deepEqual(m, ['warning: could not verify folder "touchtape" for https://github.com/synthux/residency (HTTP 403); will not fail the build']);
 });

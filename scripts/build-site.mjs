@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Build the static directory page into dist/.
 //
-// Usage: node scripts/build-site.mjs [--dir <projects dir>] [--out <output dir>]
+// Usage: node scripts/build-site.mjs [--dir <projects dir>] [--collections <file>] [--out <output dir>]
+// --collections defaults to collections.json for projects/ and to none for any other --dir.
 // Env: GITHUB_REPOSITORY ("owner/repo") sets the repo used for footer links.
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -16,8 +17,9 @@ const option = (name) => {
 };
 const dir = option('--dir') ? path.resolve(option('--dir')) : PROJECTS_DIR;
 const outDir = option('--out') ? path.resolve(option('--out')) : path.join(ROOT, 'dist');
+const collectionsFile = option('--collections') ? path.resolve(option('--collections')) : undefined;
 
-const { projects, problems } = await loadAndCheckProjects(dir);
+const { projects, problems } = await loadAndCheckProjects(dir, { collectionsFile });
 const errors = problems.filter((p) => p.severity === 'error');
 if (errors.length) {
   for (const p of errors) console.error(`ERROR ${displayPath(p.file)}: ${p.message}`);
