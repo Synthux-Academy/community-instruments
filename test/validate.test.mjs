@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { escapeHtml, getSchemaValidator } from '../scripts/lib.mjs';
+import { escapeHtml } from '../scripts/lib.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const fixture = (name) => path.join(ROOT, 'test', 'fixtures', name);
@@ -32,7 +32,7 @@ test('real projects/ directory validates and builds', () => {
   assert.ok(json.collections.some((c) => c.id === 'residency-2026' && c.featured));
   const touchtape = json.projects.find((p) => p.id === 'touchtape');
   assert.deepEqual(touchtape.collections, ['residency-2026']);
-  assert.equal(touchtape.path, 'touchtape');
+  assert.equal(touchtape.repo, 'https://github.com/NikitaLoginov/touch_tape');
   // Search text is folded, so "glor" finds "Glór".
   assert.match(html, /data-project="glor-na-si"[^>]*data-search="glor na si: voice of the mound /);
   rmSync(out, { recursive: true });
@@ -60,30 +60,13 @@ test('broken entries report every problem in one run', () => {
     /unknown-tag\.json: \/tags\/1 "banjo" is not a known tag\. Use one of: synth, fx,/,
     /dup-tag\.json: \/tags lists "fx" more than once/,
     /too-many-tags\.json: \/tags must list 1 to 4 tags/,
-    /bad-path\.json: \/path must be a folder relative to the repository root/,
-    /mono-c\.json: \/repo https:\/\/github\.com\/A\/Mono with \/path "touchtape" is already listed for platform "touch" in test\/fixtures\/broken\/mono-a\.json/,
   ];
   for (const re of expected) assert.match(res.stderr, re);
-  // Same repo on a different platform is allowed, and so is a different folder of one repo.
+  // Same repo on a different platform is allowed.
   assert.doesNotMatch(res.stderr, /dup-c\.json/);
-  assert.doesNotMatch(res.stderr, /mono-b\.json/);
 });
 
-test('path accepts relative folders and rejects anything that could leave the repository', async () => {
-  const validate = await getSchemaValidator();
-  const entry = (p) => ({
-    schema_version: 1, id: 'x-x', name: 'X', description: 'd', author: { name: 'A' },
-    repo: 'https://github.com/a/b', path: p, platform: 'touch',
-  });
-  for (const ok of ['touchtape', 'touch-ping', 'firmware/touch', 'v1.2/build_3']) {
-    assert.equal(validate(entry(ok)), true, ok);
-  }
-  for (const bad of ['', '/touchtape', 'touchtape/', '..', '../up', 'a/../b', 'a//b', '.hidden', 'a/.git', 'with space', 'a\\b', 'tree/main?x=1']) {
-    assert.equal(validate(entry(bad)), false, JSON.stringify(bad));
-  }
-});
-
-test('tags and path entries validate and build', () => {
+test('tagged entries validate and build', () => {
   const res = run('validate.mjs', '--offline', '--dir', fixture('tagged'));
   assert.equal(res.status, 0, res.stdout + res.stderr);
   const { res: built, out } = build(fixture('tagged'));
@@ -171,13 +154,13 @@ test('page is dark only, carries the notice, and works without JS', () => {
   ]);
 });
 
-test('page: featured cards, table with badges, tabs, pills and per-host folder links', () => {
+test('page: featured cards, table with badges, tabs and pills', () => {
   const { res, out, html } = build(fixture('tagged'), '--collections', fixture('collections/valid.json'));
   assert.equal(res.status, 0, res.stderr);
 
   // Only featured collections get a card section, in collection order.
   const featured = html.slice(html.indexOf('id="collection-cohort-one"'), html.indexOf('id="more-projects"'));
-  assert.ok(featured.indexOf('data-project="mono-two"') < featured.indexOf('data-project="mono-one"'));
+  assert.ok(featured.indexOf('data-project="beta"') < featured.indexOf('data-project="alpha"'));
   assert.doesNotMatch(featured, /data-project="(plain|loose)"/);
   assert.doesNotMatch(html, /id="collection-cohort-zero"/);
 
@@ -186,10 +169,7 @@ test('page: featured cards, table with badges, tabs, pills and per-host folder l
   assert.match(table, /<tr data-project="plain" data-tags="synth" data-platform="touch" data-collections="cohort-zero"/);
   assert.match(table, /<span class="badge">Cohort Zero<\/span>/);
   assert.match(table, /<tr data-project="loose" data-tags="" data-platform="audrey" data-collections=""/);
-  assert.doesNotMatch(table, /data-project="mono-(one|two)"/);
-
-  // Folder links use each host's own URL form.
-  assert.match(html, /href="https:\/\/github\.com\/someone\/monorepo\/tree\/HEAD\/firmware\/mono-two"/);
+  assert.doesNotMatch(table, /data-project="(alpha|beta)"/);
 
   // Tabs: All, featured, other collections, then Community.
   const tabs = [...html.matchAll(/data-tab="([^"]+)"[^>]*>[^<]*\(<span data-count>(\d+)/g)].map((m) => `${m[1]}=${m[2]}`);
@@ -208,8 +188,8 @@ test('page: featured cards, table with badges, tabs, pills and per-host folder l
   const json = JSON.parse(readFileSync(path.join(out, 'projects.json'), 'utf8'));
   assert.deepEqual(json.collections.map((c) => c.id), ['cohort-one', 'cohort-zero']);
   const byId = Object.fromEntries(json.projects.map((p) => [p.id, p]));
-  assert.deepEqual(byId['mono-one'].collections, ['cohort-one', 'cohort-zero']);
-  assert.deepEqual(byId['mono-two'].tags, ['drum', 'fx', 'experimental', 'midi']);
+  assert.deepEqual(byId.alpha.collections, ['cohort-one', 'cohort-zero']);
+  assert.deepEqual(byId.beta.tags, ['drum', 'fx', 'experimental', 'midi']);
   assert.equal('collections' in byId.loose, false);
   rmSync(out, { recursive: true });
 });

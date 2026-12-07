@@ -68,7 +68,6 @@ function formatAjvError(err) {
       if (/(^|\/)description$/.test(where)) return `${where} must be a single line (no newlines)`;
       if (where === '/repo') return `${where} must look like https://github.com/<owner>/<repo> or https://codeberg.org/<owner>/<repo> (no trailing slash or sub-paths)`;
       if (/\/url$/.test(where)) return `${where} must start with https://`;
-      if (where === '/path') return `${where} must be a folder relative to the repository root, such as "touchtape" or "firmware/touch" (no leading or trailing "/", no "..", no spaces)`;
       return `${where} must match pattern ${err.params.pattern}`;
     case 'not':
       if (where === '/repo') return `${where} must not end in ".git"`;
@@ -192,16 +191,14 @@ export async function loadAndCheckProjects(dir = PROJECTS_DIR, { collectionsFile
     if (ok) projects.push({ file, data });
   }
 
-  // Duplicate repo + path + platform. The repo is compared case-insensitively
-  // (GitHub and Codeberg owner/name are), the path case-sensitively (folders
-  // aren't). Duplicate ids are impossible once id === filename holds.
+  // Duplicate repo + platform (repo compared case-insensitively). Duplicate ids
+  // are impossible once id === filename holds.
   const seen = new Map();
   for (const p of projects) {
-    const key = `${p.data.repo.toLowerCase()}|${p.data.path ?? ''}|${p.data.platform}`;
+    const key = `${p.data.repo.toLowerCase()}|${p.data.platform}`;
     const first = seen.get(key);
     if (first) {
-      const what = p.data.path ? `/repo ${p.data.repo} with /path "${p.data.path}"` : `/repo ${p.data.repo}`;
-      error(p.file, `${what} is already listed for platform "${p.data.platform}" in ${displayPath(first.file)}`);
+      error(p.file, `/repo ${p.data.repo} is already listed for platform "${p.data.platform}" in ${displayPath(first.file)}`);
     } else {
       seen.set(key, p);
     }

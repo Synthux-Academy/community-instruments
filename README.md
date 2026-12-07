@@ -32,10 +32,9 @@ node scripts/pr-entries.mjs <pr-number> .pr-check/projects   # prints the change
 GITHUB_TOKEN=$(gh auth token) node scripts/validate.mjs --dir .pr-check/projects --only <ids>
 ```
 
-## Tags, folders and collections
+## Tags and collections
 
 - **Tags:** entries may list 1 to 4 `tags` from a fixed vocabulary in [`schema/project.schema.json`](schema/project.schema.json). The list and their meanings are in [CONTRIBUTING.md](CONTRIBUTING.md#tags).
-- **Folders:** an entry may set `path` to a folder inside its repository, for monorepos. Duplicates are keyed on repo + path + platform. The online check looks for the folder and its README, and skips the releases check.
 - **Collections:** [`collections.json`](collections.json) groups entries into maintainer-owned collections, such as a Synthux Residency cohort. [`schema/collections.schema.json`](schema/collections.schema.json) defines the format. `validate.mjs` reports any listed id without a `projects/<id>.json` and any id listed twice in one collection. Contributors don't edit this file, and CODEOWNERS requires a maintainer review for it. Set `featured: true` on the current cohort: the page shows featured collections first, and the header links to the first featured collection's `url`.
 
 ## Directory page

@@ -10,7 +10,6 @@
 // on top, reading only the data-* attributes written here.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { projectUrl } from './hosts.mjs';
 import { PROJECTS_DIR, ROOT, displayPath, escapeHtml, loadAndCheckProjects } from './lib.mjs';
 
 const DEFAULT_REPOSITORY = 'Synthux-Academy/community-instruments';
@@ -79,7 +78,7 @@ function renderTags(tags = []) {
 
 function renderCard(p, memberOf) {
   return `<li class="card" ${itemAttrs(p, memberOf)}>
-<h3 class="card-title">${link(projectUrl(p), p.name, 'card-link')}</h3>
+<h3 class="card-title">${link(p.repo, p.name, 'card-link')}</h3>
 <p class="card-creator">${authorHtml(p)}</p>
 <p class="card-desc">${escapeHtml(p.description)}</p>
 ${renderTags(p.tags)}
@@ -89,7 +88,7 @@ ${renderTags(p.tags)}
 function renderRow(p, memberOf, titles) {
   const badges = (memberOf.get(p.id) ?? []).map((id) => ` <span class="badge">${escapeHtml(titles.get(id))}</span>`).join('');
   return `<tr ${itemAttrs(p, memberOf)}>
-<td class="name">${link(projectUrl(p), p.name, 'name-link')}${badges}<p class="desc">${escapeHtml(p.description)}</p></td>
+<td class="name">${link(p.repo, p.name, 'name-link')}${badges}<p class="desc">${escapeHtml(p.description)}</p></td>
 <td data-label="Tags">${renderTags(p.tags)}</td>
 <td data-label="Author">${authorHtml(p)}</td>
 <td data-label="Platform"><span class="platform">${escapeHtml(platformLabel(p.platform))}</span></td>

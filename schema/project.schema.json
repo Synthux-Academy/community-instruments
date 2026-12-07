@@ -55,12 +55,6 @@
       "pattern": "^https://(github\\.com|codeberg\\.org)/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$",
       "not": { "pattern": "\\.git$" }
     },
-    "path": {
-      "description": "Optional folder inside the repository that holds this project, for monorepos. Relative to the repository root: no leading or trailing slash, no \"..\". The folder needs its own README.",
-      "type": "string",
-      "maxLength": 200,
-      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*(/[A-Za-z0-9][A-Za-z0-9._-]*)*$"
-    },
     "platform": {
       "description": "The single Synthux platform this firmware targets.",
       "enum": ["spotykach", "touch", "audrey"]

@@ -29,7 +29,6 @@ An in-browser flasher like the ones in `residency-2026` and `simple-touch-labels
   | Entry | File | Integrity |
   |---|---|---|
   | GitHub release | Release list from the GitHub API (sends CORS headers), file through the proxy | sha256 checked against GitHub's digest |
-  | Entry with `path` | `raw.githubusercontent.com` (sends CORS headers), no proxy. `firmware.asset_pattern` picks the file | Served by GitHub directly |
   | Codeberg release | Through the proxy | None: Forgejo gives no checksum |
   | No release | Only **Use a file from this computer** | n/a |
 
@@ -41,6 +40,5 @@ An in-browser flasher like the ones in `residency-2026` and `simple-touch-labels
 
 ## Follow-ups
 
-- **TouchTape:** set `repo` to `https://github.com/NikitaLoginov/touch_tape` and drop `path` once that repository has a release.
 - **Fonts:** the Typekit kit uses `font-display: auto`, so text can stay invisible for up to 3 s on a slow connection. Switch the kit to `swap` in Adobe Fonts. This also fixes `residency-2026`.
 - **TribalTouch:** the description in `projects/tribaltouch.json` ends with a space.

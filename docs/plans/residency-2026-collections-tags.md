@@ -1,6 +1,6 @@
 # Plan: Residency 2026, collections, tags and filtering
 
-Branch: `residency-collections-tags`. Status: Phases 0 to 3 done. Phase 4 (`simple-touch-labels`) not started.
+Branch: `residency-collections-tags`. Status: Phases 0 to 4 done. Phase 4 is in `simple-touch-labels`, and works with the published directory before and after this branch is merged.
 
 ## Goals
 
@@ -29,17 +29,15 @@ Not ticked in the draft. Assumed, because decisions 4 and 5 read collections fro
 - Next cohort: add `residency-2027` with `featured: true` and set `residency-2026` to `featured: false`. A non-featured collection keeps its tab.
 - Protection: add `/collections.json` to `.github/CODEOWNERS`. `@Synthux-Academy/maintainers` is a real team with the `maintain` role, and the `main` ruleset already requires code owner review (see open point 2).
 
-### 2. Optional `path` field for firmwares inside a monorepo
+### 2. No `path` field: every entry has its own repository
 
-TouchTape and Touch PING stay in `Synthux-Academy/residency-2026` (`touchtape/`, `touch-ping/`).
+Phase 1 added an optional `path` for firmwares in a folder of a larger repository, because TouchTape and Touch PING lived in `Synthux-Academy/residency-2026` (`touchtape/`, `touch-ping/`). Both have since moved to their authors' own repositories, with the suggested README and a release for the `.bin`, so `path` is removed again.
 
-- Schema: optional `path`, relative folder, pattern `^[A-Za-z0-9][A-Za-z0-9._-]*(/[A-Za-z0-9][A-Za-z0-9._-]*)*$` (no leading slash, no `..`).
-- Duplicate check key: `repo + path + platform`.
-- Page link: `<repo>/tree/HEAD/<path>` on GitHub, `<repo>/src/HEAD/<path>` on Codeberg (Forgejo has no `tree/HEAD` route; `src/HEAD` redirects to the default branch). `projectUrl()` in `scripts/hosts.mjs` builds both. No extra `homepage` field.
-- Online checks (`scripts/hosts.mjs`) for `path` entries: the folder must exist and hold a README. Skip the releases check, because monorepo releases are shared between entries.
-- Prerequisite in `residency-2026`: add a `README.md` to `touchtape/` (from `touchtape_notion.md`) and to `touch-ping/` (linking `TOUCH_PING_MANUAL.pdf`). Done in `residency-2026` commit `5284736`.
-- TouchTape is moving to the author's own repo, `NikitaLoginov/touch_tape`. It is public and has source, a LICENSE and the original Notion-style README. The new folder README is not in it yet, and it has no release yet. Keep the `residency-2026` + `path` entry until it has a release. Then set `repo` to `https://github.com/NikitaLoginov/touch_tape` and drop `path`: a one-file change to `projects/touchtape.json`.
-- `simple-touch-labels` changes are listed in Phase 4.
+- `projects/touchtape.json`: `repo` is `https://github.com/NikitaLoginov/touch_tape` (release `v0.9.4`).
+- `projects/touch-ping.json`: `repo` is `https://github.com/hudsonkwantes/TouchPing` (release `v1.0`).
+- The duplicate check is keyed on `repo + platform` again, the page links to `repo`, and every entry gets the same online checks.
+- `residency-2026` keeps its per-firmware folders. Its README, overview and article link to the source repositories and releases.
+- The `simple-touch-labels` folder support is kept on its `folder-entries` branch, in case a monorepo entry comes back.
 
 ### 3. Tags: controlled enum, lowercase slugs
 
@@ -53,7 +51,7 @@ TouchTape and Touch PING stay in `Synthux-Academy/residency-2026` (`touchtape/`,
 
 - `projects/<id>.json` holds `tags`. `dist/projects.json` exposes `tags` and `collections`.
 - `simple-touch-labels/scripts/community-index.mjs` uses `p.tags` when present and falls back to `listing.tags` from `simple-touch-labels.json` only when `p.tags` is missing. No union.
-- `simple-touch-labels/editor.html` prefills tags from the `dirList` entry and writes them into `dirEntry()` as enum slugs, max 4. `dirProblems()` reports any tag it had to drop.
+- `simple-touch-labels/editor.html` prefills tags from the `dirList` entry and writes them into `dirEntry()` as enum slugs, max 4. The Directory entry dialog names any tag it had to drop, as a note beside `dirProblems()` (a dropped tag does not block the pull request).
 - `listing.tags` stays as a deprecated fallback. Mark it deprecated in `SPEC.md` and in the label schema description.
 
 ### 5. Layout: tabs, featured section, filters, small inline script
@@ -147,22 +145,6 @@ Script:
 }
 ```
 
-Monorepo entry:
-
-```json
-{
-  "schema_version": 1,
-  "id": "touchtape",
-  "name": "TouchTape",
-  "description": "A digital vintage tape looper with aging, tape textures and noise, inspired by Basinski's Disintegration Loops.",
-  "author": { "name": "Mykyta Loginov" },
-  "repo": "https://github.com/Synthux-Academy/residency-2026",
-  "path": "touchtape",
-  "platform": "touch",
-  "tags": ["looper", "fx"]
-}
-```
-
 ### `dist/projects.json`
 
 ```json
@@ -195,7 +177,7 @@ Monorepo entry:
 }
 ```
 
-`schema_version` stays `1`: `tags`, `path` and `collections` are additive and optional.
+`schema_version` stays `1`: `tags` and `collections` are additive and optional.
 
 ---
 
@@ -210,9 +192,9 @@ Monorepo entry:
 | `lapses` | Lapses | Ben Hoang | `Oran2009/lapses` | `drone`, `synth` | Release `v0.1` with `lapses.bin` (published 2026-11-30) |
 | `nuut` | Nuut | Daniela Bevilacqua (Elaviolet) | `elaviolet/nuut` | `generative`, `synth`, `midi` | Needs QSPI bootloader (author's manual) |
 | `glor-na-si` | Glór na Sí: Voice of the Mound | Joe Holland (SquareWave Studio) | `squarewave-studio/glor-na-si` | `looper`, `sampler`, `ambient` | Releases, browser demo |
-| `touchtape` | TouchTape | Mykyta Loginov | `Synthux-Academy/residency-2026`, path `touchtape` | `looper`, `fx` | Folder README added. Moves to `NikitaLoginov/touch_tape` once it has a release |
+| `touchtape` | TouchTape | Mykyta Loginov | `NikitaLoginov/touch_tape` | `looper`, `fx` | Release `v0.9.4`, README |
 | `ceres` | Ceres | Chris Ades (Volt Arcana) | `chrisades/Ceres` | `synth`, `experimental` | Releases, README |
-| `touch-ping` | Touch PING | Hudson Kwantes | `Synthux-Academy/residency-2026`, path `touch-ping` | `drum`, `fx`, `experimental` | Folder README added |
+| `touch-ping` | Touch PING | Hudson Kwantes | `hudsonkwantes/TouchPing` | `drum`, `fx`, `experimental` | Release `v1.0`, README |
 
 ### Community (8 existing, add `tags`)
 
@@ -236,12 +218,12 @@ Monorepo entry:
 - [x] Settle open points 1 and 2: README and CONTRIBUTING testing statement, CODEOWNERS TODO removed.
 
 ### Phase 1: schema and validation
-- [x] `schema/project.schema.json`: add optional `tags` (enum, 1 to 4, unique) and optional `path`.
+- [x] `schema/project.schema.json`: add optional `tags` (enum, 1 to 4, unique).
 - [x] Add `schema/collections.schema.json` and `collections.json` (empty until Phase 2). Add `/collections.json` to `.github/CODEOWNERS`.
-- [x] `scripts/lib.mjs`: validate `collections.json` against `projects/`, key duplicates on `repo + path + platform`, readable Ajv messages for `tags` and `path`.
-- [x] `scripts/hosts.mjs`: for `path` entries, check the folder and its README, skip releases. Checked against the real `touchtape/` and `touch-ping/` folders.
-- [x] `test/fixtures/broken/extra-prop.json`: switch the unknown key from `"tags"` to `"banana"`. Add pass and fail fixtures for `tags`, `path` and `collections.json`.
+- [x] `scripts/lib.mjs`: validate `collections.json` against `projects/`, readable Ajv messages for `tags`.
+- [x] `test/fixtures/broken/extra-prop.json`: switch the unknown key from `"tags"` to `"banana"`. Add pass and fail fixtures for `tags` and `collections.json`.
 - [x] Update `templates/example-project.json`, `CONTRIBUTING.md` (field reference) and `README.md`.
+- [x] Remove `path` again from the schema, checks, page links, tests and docs, once TouchTape and Touch PING had their own repositories and releases (decision 2).
 
 ### Phase 2: project data
 - [x] Add the 8 Residency 2026 entries (single-line descriptions, max 200 characters).
@@ -258,8 +240,9 @@ Monorepo entry:
 - [x] Check `dist/index.html` on desktop, on a narrow viewport and with JS disabled. Checked in headless Chrome: screenshots at 1280 px and 390 px, a script-free copy, 8 URL states (`--dump-dom`) and a click-through of tabs, pills, search and "Clear filters".
 
 ### Phase 4: `simple-touch-labels`
-- [ ] `scripts/community-index.mjs`: use `p.tags` (fallback `listing.tags`) and `p.collections`. For `path` entries, read the label file and README from the folder and skip the release lookup.
-- [ ] `editor.html`: match directory entries on `repo + path`, not only `repo`. Prefill tags from `dirList` and write them into `dirEntry()` as enum slugs.
-- [ ] Mark `listing.tags` deprecated in `SPEC.md` and `schema/simple-touch-labels.schema.json`.
-- [ ] `community.js`: Residency 2026 badge and filter.
-- [ ] Re-run `node scripts/community-index.mjs` and check all 16 cards.
+- [x] `scripts/community-index.mjs`: use `p.tags` (fallback `listing.tags`) and `p.collections`. Tags now sit on each card as `tags`, the directory's collections at the top of the index. A file or address as the first argument reads the directory from there, such as `dist/projects.json`.
+- [x] `editor.html`: prefill tags from `dirList` and write them into `dirEntry()` as enum slugs.
+- [x] Mark `listing.tags` deprecated in `SPEC.md` and `schema/simple-touch-labels.schema.json`. The guide's entry checker accepts `tags`.
+- [x] `community.js`: Residency 2026 badge and filter. The badge is on the card (`community.js`), the **Collection** row above the cards in `index.html`, next to **Tag**.
+- [x] Re-run `node scripts/community-index.mjs` and check all 16 cards against `dist/projects.json`.
+- [x] Folder support for `path` entries (`firmware.path`, a **Folder** field, folder reads in the library, designer and web app) moved to the `folder-entries` branch of `simple-touch-labels` when `path` was removed.
