@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "lapses",
+  "name": "Lapses",
+  "description": "A (weird) polyphonic drone synthesizer for the Synthux Simple Touch, with a set of constraints that are meant to be broken.",
+  "author": { "name": "Ben Hoang", "url": "https://github.com/Oran2009" },
+  "repo": "https://github.com/Oran2009/lapses",
+  "platform": "touch",
+  "tags": ["drone", "synth"]
+}

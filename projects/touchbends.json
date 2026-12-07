@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "touchbends",
+  "name": "TouchBends",
+  "description": "A virtual circuit bending lab for the Synthux Simple Touch: a lo-fi delay you bend with your fingers, from chorus to glitchy looper and nasty distortion.",
+  "author": { "name": "Vincent Maurer", "url": "https://github.com/vincentltm" },
+  "repo": "https://github.com/vincentltm/TouchBends",
+  "platform": "touch",
+  "tags": ["fx", "looper", "experimental"]
+}

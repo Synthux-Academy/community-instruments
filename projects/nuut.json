@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "nuut",
+  "name": "Nuut",
+  "description": "A polyphonic generative synthesizer driven by planetary motion and astrological aspects, with a web visualiser connected over MIDI or playable in the browser.",
+  "author": { "name": "Daniela Bevilacqua (Elaviolet)", "url": "https://ametistawaves.com/nuut" },
+  "repo": "https://github.com/elaviolet/nuut",
+  "platform": "touch",
+  "tags": ["generative", "synth", "midi"]
+}

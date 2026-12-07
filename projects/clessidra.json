@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "clessidra",
+  "name": "Clessidra",
+  "description": "A real-time granular touch sampler inspired by the hourglass for stretching, freezing and slicing time.",
+  "author": { "name": "Francesco Di Maggio", "url": "https://francescodimaggio.nl/clessidra/" },
+  "repo": "https://github.com/francesco-di-maggio/clessidra",
+  "platform": "touch",
+  "tags": ["granular", "sampler"]
+}

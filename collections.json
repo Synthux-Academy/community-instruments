@@ -1,4 +1,13 @@
 {
   "schema_version": 1,
-  "collections": []
+  "collections": [
+    {
+      "id": "residency-2026",
+      "title": "Residency 2026",
+      "description": "Eight Simple Touch 2 firmwares from Cohort #02 of the Synthux Residency.",
+      "url": "https://synthux-academy.github.io/residency-2026/",
+      "featured": true,
+      "projects": ["clessidra", "touchbends", "lapses", "nuut", "glor-na-si", "touchtape", "ceres", "touch-ping"]
+    }
+  ]
 }

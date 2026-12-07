@@ -1,6 +1,6 @@
 # Plan: Residency 2026, collections, tags and filtering
 
-Branch: `residency-collections-tags`. Status: Phases 0 and 1 done. Phase 2 not started.
+Branch: `residency-collections-tags`. Status: Phases 0 to 2 done. Phase 3 not started.
 
 ## Goals
 
@@ -205,7 +205,7 @@ Monorepo entry:
 |---|---|---|---|---|---|
 | `clessidra` | Clessidra | Francesco Di Maggio | `francesco-di-maggio/clessidra` | `granular`, `sampler` | Releases, website |
 | `touchbends` | TouchBends | Vincent Maurer | `vincentltm/TouchBends` | `fx`, `looper`, `experimental` | Releases, README |
-| `lapses` | Lapses | Ben Hoang | `Oran2009/lapses` | `drone`, `synth` | `.bin` on `main`, no release (online check warns) |
+| `lapses` | Lapses | Ben Hoang | `Oran2009/lapses` | `drone`, `synth` | Release `v0.1` with `lapses.bin` (published 2026-11-30) |
 | `nuut` | Nuut | Daniela Bevilacqua (Elaviolet) | `elaviolet/nuut` | `generative`, `synth`, `midi` | Needs QSPI bootloader (author's manual) |
 | `glor-na-si` | Glór na Sí: Voice of the Mound | Joe Holland (SquareWave Studio) | `squarewave-studio/glor-na-si` | `looper`, `sampler`, `ambient` | Releases, browser demo |
 | `touchtape` | TouchTape | Mykyta Loginov | `Synthux-Academy/residency-2026`, path `touchtape` | `looper`, `fx` | Folder README added. Moves to `NikitaLoginov/touch_tape` once it has a release |
@@ -242,10 +242,10 @@ Monorepo entry:
 - [x] Update `templates/example-project.json`, `CONTRIBUTING.md` (field reference) and `README.md`.
 
 ### Phase 2: project data
-- [ ] Add the 8 Residency 2026 entries (single-line descriptions, max 200 characters).
-- [ ] Fill `collections.json` with `residency-2026`.
-- [ ] Add `tags` to the 8 existing entries.
-- [ ] Run `npm run validate` and `npm run validate:online` (with `GITHUB_TOKEN`).
+- [x] Add the 8 Residency 2026 entries (single-line descriptions, max 200 characters).
+- [x] Fill `collections.json` with `residency-2026`.
+- [x] Add `tags` to the 8 existing entries.
+- [x] Run `npm run validate` and `npm run validate:online` (with `GITHUB_TOKEN`): 16 entries, 1 collection, 0 errors. Two warnings, both on existing entries: `terrarium` and `tribaltouch` have no releases.
 
 ### Phase 3: directory page
 - [ ] Visual shell: topbar, palette, `.banner` notice with the new copy, Typekit link, dark only.
