@@ -1,6 +1,6 @@
 # Plan: Residency 2026, collections, tags and filtering
 
-Branch: `residency-collections-tags`. Status: decisions made, implementation not started.
+Branch: `residency-collections-tags`. Status: Phase 0 done. Phase 1 not started.
 
 ## Goals
 
@@ -24,7 +24,7 @@ Not ticked in the draft. Assumed, because decisions 4 and 5 read collections fro
 - `validate.mjs` errors when a listed id has no `projects/<id>.json`, or when an id is listed twice in one collection.
 - `build-site.mjs` exports `collections` at the top level of `dist/projects.json` and adds `collections: [...]` to each member project.
 - Next cohort: add `residency-2027` with `featured: true` and set `residency-2026` to `featured: false`. A non-featured collection keeps its tab.
-- Protection: add `/collections.json` to `.github/CODEOWNERS`. This only protects the file once the `@Synthux-Academy/maintainers` placeholder is a real team and branch protection requires code owner review.
+- Protection: add `/collections.json` to `.github/CODEOWNERS`. `@Synthux-Academy/maintainers` is a real team with the `maintain` role, and the `main` ruleset already requires code owner review (see open point 2).
 
 ### 2. Optional `path` field for firmwares inside a monorepo
 
@@ -34,7 +34,8 @@ TouchTape and Touch PING stay in `Synthux-Academy/residency-2026` (`touchtape/`,
 - Duplicate check key: `repo + path + platform`.
 - Page link: `<repo>/tree/HEAD/<path>`. No extra `homepage` field.
 - Online checks (`scripts/hosts.mjs`) for `path` entries: the folder must exist and hold a README. Skip the releases check, because monorepo releases are shared between entries.
-- Prerequisite in `residency-2026`: add a `README.md` to `touchtape/` (from `touchtape_notion.md`) and to `touch-ping/` (linking `TOUCH_PING_MANUAL.pdf`).
+- Prerequisite in `residency-2026`: add a `README.md` to `touchtape/` (from `touchtape_notion.md`) and to `touch-ping/` (linking `TOUCH_PING_MANUAL.pdf`). Done in `residency-2026` commit `5284736`.
+- TouchTape is moving to the author's own repo, `NikitaLoginov/touch_tape`. It is public and has source, a LICENSE and the original Notion-style README. The new folder README is not in it yet, and it has no release yet. Keep the `residency-2026` + `path` entry until it has a release. Then set `repo` to `https://github.com/NikitaLoginov/touch_tape` and drop `path`: a one-file change to `projects/touchtape.json`.
 - `simple-touch-labels` changes are listed in Phase 4.
 
 ### 3. Tags: controlled enum, lowercase slugs
@@ -81,7 +82,7 @@ Script:
 > Projects listed here are created and maintained by independent makers and Synthux Residency artists. Each firmware has its own setup, controls and quirks. Read the author's documentation, manual and install instructions in their repository before flashing.
 
 - Replace the notice in `scripts/build-site.mjs`.
-- Align `README.md` (line 5) and `CONTRIBUTING.md` (section 1). See open point 1.
+- The banner carries no testing statement. `README.md` (line 5), `CONTRIBUTING.md` (section 1) and the PR template keep it. See open point 1.
 
 ### 7. Visual style
 
@@ -93,10 +94,16 @@ Script:
 
 ---
 
-## Open points
+## Open points (settled in Phase 0)
 
-1. **Non-endorsement line.** `README.md` and `CONTRIBUTING.md` say "Synthux does not review or test listed projects." The 6A banner drops that statement, and Residency projects are now curated by Synthux. Decide what README and CONTRIBUTING say about testing before aligning them.
-2. **CODEOWNERS team.** Replace the `@Synthux-Academy/maintainers` placeholder and enable code owner review on `main`, or decision 1 has no protection.
+1. **Non-endorsement line.** Settled: Synthux selects Residency projects but does not test or audit any listed firmware, Residency projects included. The old "does not review" wording is dropped, because maintainers do review each entry (CONTRIBUTING section 5).
+   - `README.md` line 5: "Listing is not endorsement. Maintainers check each entry and Synthux selects the Residency projects, but Synthux does not test or audit listed firmware, Residency projects included."
+   - `CONTRIBUTING.md` section 1: same statement, with a link to section 5 and a sentence on the Residency collections.
+   - `.github/PULL_REQUEST_TEMPLATE.md` already says "Synthux does not test or audit listed firmware". No change.
+   - The 6A banner stays as written.
+2. **CODEOWNERS team.** Settled: `@Synthux-Academy/maintainers` was never a placeholder. It is a real team (jonwaterschoot, bleeptools, ConatusM) with the `maintain` role on this repo, and GitHub reports no CODEOWNERS errors. The stale TODO line is removed.
+   - The `main` ruleset already requires 1 approving review, code owner review and squash merges, and dismisses stale reviews on push. No settings change needed.
+   - The ruleset has bypass actors (this account can bypass), so code owner review protects `collections.json` only against contributors without bypass rights.
 
 ---
 
@@ -198,9 +205,9 @@ Monorepo entry:
 | `lapses` | Lapses | Ben Hoang | `Oran2009/lapses` | `drone`, `synth` | `.bin` on `main`, no release (online check warns) |
 | `nuut` | Nuut | Daniela Bevilacqua (Elaviolet) | `elaviolet/nuut` | `generative`, `synth`, `midi` | Needs QSPI bootloader (author's manual) |
 | `glor-na-si` | Glór na Sí: Voice of the Mound | Joe Holland (SquareWave Studio) | `squarewave-studio/glor-na-si` | `looper`, `sampler`, `ambient` | Releases, browser demo |
-| `touchtape` | TouchTape | Mykyta Loginov | `Synthux-Academy/residency-2026`, path `touchtape` | `looper`, `fx` | Needs folder README |
+| `touchtape` | TouchTape | Mykyta Loginov | `Synthux-Academy/residency-2026`, path `touchtape` | `looper`, `fx` | Folder README added. Moves to `NikitaLoginov/touch_tape` once it has a release |
 | `ceres` | Ceres | Chris Ades (Volt Arcana) | `chrisades/Ceres` | `synth`, `experimental` | Releases, README |
-| `touch-ping` | Touch PING | Hudson Kwantes | `Synthux-Academy/residency-2026`, path `touch-ping` | `drum`, `fx`, `experimental` | Needs folder README |
+| `touch-ping` | Touch PING | Hudson Kwantes | `Synthux-Academy/residency-2026`, path `touch-ping` | `drum`, `fx`, `experimental` | Folder README added |
 
 ### Community (8 existing, add `tags`)
 
@@ -220,8 +227,8 @@ Monorepo entry:
 ## Implementation checklist
 
 ### Phase 0: prerequisites
-- [ ] `residency-2026`: add `touchtape/README.md` and `touch-ping/README.md`.
-- [ ] Settle open points 1 and 2.
+- [x] `residency-2026`: add `touchtape/README.md` and `touch-ping/README.md` (commit `5284736`, on `main`).
+- [x] Settle open points 1 and 2: README and CONTRIBUTING testing statement, CODEOWNERS TODO removed.
 
 ### Phase 1: schema and validation
 - [ ] `schema/project.schema.json`: add optional `tags` (enum, 1 to 4, unique) and optional `path`.

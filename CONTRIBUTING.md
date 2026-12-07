@@ -6,7 +6,7 @@ Thanks for sharing your work! This guide walks you through listing a project in 
 
 This repository is a **community directory**: a list of projects made by community members for Synthux platforms, with a link to each project's own repository on GitHub or Codeberg.
 
-- **Listing is not endorsement.** Synthux does not test, review, or audit the code or firmware of listed projects.
+- **Listing is not endorsement.** Maintainers check each entry (see [What reviewers check](#5-what-reviewers-check)), but Synthux does not test or audit the code or firmware of listed projects. This includes the Synthux Residency collections, which Synthux selects and their artists maintain.
 - The directory only links to your repository. It does not host or mirror your files, and it does not flash firmware.
 - Everything about your project (code, instructions, downloads) stays in your repository.
 

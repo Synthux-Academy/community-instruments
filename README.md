@@ -2,7 +2,7 @@
 
 A directory of community-made projects for Synthux platforms (Spotykach, Simple Touch, Audrey), hosted on GitHub or Codeberg. Each project is one JSON file in [`projects/`](projects/). CI validates entries on every pull request, and a static page is published to GitHub Pages on every merge to `main`.
 
-Listing is not endorsement: Synthux does not review or test listed projects.
+Listing is not endorsement. Maintainers check each entry and Synthux selects the Residency projects, but Synthux does not test or audit listed firmware, Residency projects included.
 
 **Published page:** https://synthux-academy.github.io/community-instruments/ <!-- TODO: confirm final URL -->
 
