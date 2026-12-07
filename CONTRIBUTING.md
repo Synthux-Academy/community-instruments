@@ -7,7 +7,8 @@ Thanks for sharing your work! This guide walks you through listing a project in 
 This repository is a **community directory**: a list of projects made by community members for Synthux platforms, with a link to each project's own repository on GitHub or Codeberg.
 
 - **Listing is not endorsement.** Maintainers check each entry (see [What reviewers check](#5-what-reviewers-check)), but Synthux does not test or audit the code or firmware of listed projects. This includes the Synthux Residency collections, which Synthux selects and their artists maintain.
-- The directory only links to your repository. It does not host or mirror your files, and it does not flash firmware.
+- The directory only links to your repository. It does not host or mirror your files.
+- Simple Touch entries get an **Upload to device** button. It downloads your latest release's `.bin` as published and writes it to the Daisy over USB, in Chrome, Edge or Opera. Synthux does not test it.
 - Everything about your project (code, instructions, downloads) stays in your repository.
 
 ## 2. Before you submit
@@ -19,7 +20,7 @@ Your project needs:
 
 Recommended (not required yet):
 
-- **Tagged releases** with the firmware attached as release assets. Use lowercase, hyphenated names that end in `.bin`, for example `my-project-v1.2.0.bin`. This isn't enforced now, but it will be needed if one-click flashing is added to the directory later.
+- **Tagged releases** with the firmware attached as release assets. Use lowercase, hyphenated names that end in `.bin`, for example `my-project-v1.2.0.bin`. **Upload to device** uploads the `.bin` of your latest release. Without a release, it only accepts a file the user picks. A `.bin` with `bootloader` in its name is never offered as the firmware.
 
 ## 3. How to add your project
 
@@ -43,7 +44,7 @@ You can do all of this in the GitHub web interface: in your fork, use "Add file 
 | `repo` | yes | Your repository URL, exactly like `https://github.com/you/your-project` or `https://codeberg.org/you/your-project`. No trailing `/`, no `.git`, no sub-paths. Other hosts aren't supported yet. |
 | `platform` | yes | One of `spotykach`, `touch`, `audrey` (see [Platforms](#9-platforms)). |
 | `tags` | no | 1 to 4 tags from the [list below](#tags), for example `["looper", "fx"]`. Leave it out if none fit. |
-| `firmware` | no | **Reserved for future flashing support; ignored for now.** You may leave it out. |
+| `firmware` | no | Hints for **Upload to device** (see below). Leave it out if your release has one `.bin`. |
 
 Any other field is rejected, so typos are caught early.
 
@@ -86,15 +87,18 @@ Pick the tags that describe what the firmware does, most important first. Use lo
 }
 ```
 
-Optional reserved block (ignored by the site today):
+Optional `firmware` block:
 
 ```json
 "firmware": {
-  "asset_pattern": "*.bin",
-  "hardware": ["rev2"],
+  "asset_pattern": "*-touch.bin",
   "min_bootloader": "v6.0"
 }
 ```
+
+- `asset_pattern`: which `.bin` files of your latest release to offer, as a glob (`*` any run of characters, `?` one character). The first match is selected. With no match, every `.bin` is offered.
+- `min_bootloader`: the oldest Daisy bootloader your firmware runs on. Above v6.4, the version the dialog installs, it warns the user to install a newer one with the Daisy Web Programmer.
+- `hardware`: hardware revision tags. Not used yet.
 
 > **About `templates/example-project.json`:** it lives outside `projects/` so it never shows up in the directory. Please don't edit it; copy it into `projects/` under your own name instead.
 

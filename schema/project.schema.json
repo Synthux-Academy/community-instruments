@@ -70,21 +70,22 @@
       }
     },
     "firmware": {
-      "description": "RESERVED for future flashing support. Ignored by the site in schema_version 1.",
+      "description": "Optional hints for Upload to device on the directory page.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "asset_pattern": {
-          "description": "Glob matched against release asset names, e.g. \"*.bin\".",
+          "description": "Glob matched against the latest release's .bin file names (* any run of characters, ? one character), e.g. \"*-touch.bin\". The dialog offers only the matching files, first one selected. With no match, it offers every .bin.",
           "type": "string",
           "minLength": 1
         },
         "hardware": {
-          "description": "Hardware revision tags (free-form for now).",
+          "description": "Hardware revision tags (free-form). Not used yet.",
           "type": "array",
           "items": { "type": "string", "minLength": 1 }
         },
         "min_bootloader": {
+          "description": "Oldest Daisy bootloader the firmware runs on, e.g. \"v6.0\". Above v6.4, the one Upload to device installs, the dialog warns.",
           "type": "string",
           "minLength": 1
         }

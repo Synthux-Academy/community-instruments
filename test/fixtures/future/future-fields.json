@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "future-fields",
   "name": "Future Fields",
-  "description": "Uses the reserved firmware block.",
+  "description": "Uses the optional firmware block.",
   "author": { "name": "Someone" },
   "repo": "https://github.com/someone/future-fields",
   "platform": "audrey",
