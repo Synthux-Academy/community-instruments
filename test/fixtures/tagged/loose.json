@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "id": "loose",
+  "name": "Loose",
+  "description": "In no collection, without tags, on a second platform.",
+  "author": { "name": "Someone Else", "url": "https://example.com/someone-else" },
+  "repo": "https://codeberg.org/someone/loose",
+  "platform": "audrey"
+}

@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "touchtape",
+  "name": "TouchTape",
+  "description": "A digital vintage tape looper with aging, tape textures and noise, inspired by Basinski's Disintegration Loops.",
+  "author": { "name": "Mykyta Loginov", "url": "https://github.com/NikitaLoginov" },
+  "repo": "https://github.com/NikitaLoginov/touch_tape",
+  "platform": "touch",
+  "tags": ["looper", "fx"]
+}

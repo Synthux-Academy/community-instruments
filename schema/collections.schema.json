@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Synthux-Academy/community-instruments/schema/collections.schema.json",
+  "title": "Synthux project collections",
+  "description": "Maintainer-owned groups of listed projects, such as a Synthux Residency cohort. Lives at collections.json in the repository root.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "collections"],
+  "properties": {
+    "schema_version": {
+      "description": "File format version. Bumped only for breaking changes.",
+      "const": 1
+    },
+    "collections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "description", "featured", "projects"],
+        "properties": {
+          "id": {
+            "description": "Unique slug, used in page URLs (?collection=<id>). \"all\" and \"community\" are reserved for page tabs.",
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "not": { "enum": ["all", "community"] }
+          },
+          "title": {
+            "description": "Display name.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "description": {
+            "description": "One-line description (no newlines).",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^[^\\r\\n]*$"
+          },
+          "url": {
+            "description": "Optional showcase page (https only).",
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          },
+          "featured": {
+            "description": "Featured collections are shown first on the page.",
+            "type": "boolean"
+          },
+          "projects": {
+            "description": "Ordered project ids. Each needs a projects/<id>.json.",
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+            }
+          }
+        }
+      }
+    }
+  }
+}

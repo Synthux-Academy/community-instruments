@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'projects/**'
+      - 'collections.json'
       - 'schema/**'
       - 'templates/**'
       - 'scripts/**'

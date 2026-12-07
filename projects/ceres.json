@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "ceres",
+  "name": "Ceres",
+  "description": "A polytrillic synthesizer whose alternating tones morph into extraterrestrial soundscapes, inspired by a 1989 tape from a crop circle investigation.",
+  "author": { "name": "Chris Ades (Volt Arcana)", "url": "https://github.com/chrisades" },
+  "repo": "https://github.com/chrisades/Ceres",
+  "platform": "touch",
+  "tags": ["synth", "experimental"]
+}

@@ -8,6 +8,8 @@ import addFormats from 'ajv-formats';
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const PROJECTS_DIR = path.join(ROOT, 'projects');
 export const SCHEMA_PATH = path.join(ROOT, 'schema', 'project.schema.json');
+export const COLLECTIONS_PATH = path.join(ROOT, 'collections.json');
+export const COLLECTIONS_SCHEMA_PATH = path.join(ROOT, 'schema', 'collections.schema.json');
 
 /** Escape a value for safe use in HTML text and quoted attribute values. */
 export function escapeHtml(value) {
@@ -25,15 +27,21 @@ export function displayPath(file) {
   return rel.startsWith('..') ? file : rel.split(path.sep).join('/');
 }
 
-let cachedValidator;
-export async function getSchemaValidator() {
-  if (!cachedValidator) {
-    const schema = JSON.parse(await readFile(SCHEMA_PATH, 'utf8'));
-    const ajv = new Ajv2020({ allErrors: true, strict: true });
+let cachedValidators;
+async function getValidators() {
+  if (!cachedValidators) {
+    // verbose: errors carry the offending value, used in the tag and duplicate messages.
+    const ajv = new Ajv2020({ allErrors: true, strict: true, verbose: true });
     addFormats(ajv);
-    cachedValidator = ajv.compile(schema);
+    const load = async (file) => ajv.compile(JSON.parse(await readFile(file, 'utf8')));
+    cachedValidators = { project: await load(SCHEMA_PATH), collections: await load(COLLECTIONS_SCHEMA_PATH) };
   }
-  return cachedValidator;
+  return cachedValidators;
+}
+
+/** Validator for one projects/<id>.json entry. */
+export async function getSchemaValidator() {
+  return (await getValidators()).project;
 }
 
 /** Turn an Ajv error into a readable one-line message. */
@@ -45,15 +53,25 @@ function formatAjvError(err) {
     case 'required':
       return `${where} is missing required property "${err.params.missingProperty}"`;
     case 'enum':
+      if (/^\/tags\/\d+$/.test(where)) return `${where} ${JSON.stringify(err.data)} is not a known tag. Use one of: ${err.params.allowedValues.join(', ')}`;
       return `${where} must be one of: ${err.params.allowedValues.map((v) => JSON.stringify(v)).join(', ')}`;
     case 'const':
       return `${where} must be ${JSON.stringify(err.params.allowedValue)}`;
+    case 'uniqueItems':
+      return `${where} lists ${JSON.stringify(err.data[err.params.i])} more than once`;
+    case 'minItems':
+    case 'maxItems':
+      if (where === '/tags') return `${where} must list 1 to 4 tags (leave the field out if none fit)`;
+      if (/^\/collections\/\d+\/projects$/.test(where)) return `${where} must list at least one project id`;
+      return `${where} ${err.message}`;
     case 'pattern':
-      if (where === '/description') return `${where} must be a single line (no newlines)`;
+      if (/(^|\/)description$/.test(where)) return `${where} must be a single line (no newlines)`;
       if (where === '/repo') return `${where} must look like https://github.com/<owner>/<repo> or https://codeberg.org/<owner>/<repo> (no trailing slash or sub-paths)`;
+      if (/\/url$/.test(where)) return `${where} must start with https://`;
       return `${where} must match pattern ${err.params.pattern}`;
     case 'not':
       if (where === '/repo') return `${where} must not end in ".git"`;
+      if (/^\/collections\/\d+\/id$/.test(where)) return `${where} must not be "all" or "community" (reserved for page tabs)`;
       return `${where} ${err.message}`;
     default:
       return `${where} ${err.message}`;
@@ -61,15 +79,72 @@ function formatAjvError(err) {
 }
 
 /**
- * Load every file in a projects directory and run all offline checks.
- * Returns { projects: [{ file, data }], problems: [{ file, severity, message }] }.
- * `projects` only contains entries that parsed and passed schema validation.
+ * Check a collections file against the schema and against the ids in the
+ * projects directory. Membership checks run even when the schema fails, so
+ * every problem is reported in one run. Returns the collections only when the
+ * file is fully valid, otherwise [].
  */
-export async function loadAndCheckProjects(dir = PROJECTS_DIR) {
+async function checkCollections(file, dir, knownIds, error) {
+  let text;
+  try {
+    text = await readFile(file, 'utf8');
+  } catch (err) {
+    error(file, `cannot read collections file: ${err.message}`);
+    return [];
+  }
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch (err) {
+    error(file, `invalid JSON: ${err.message}`);
+    return [];
+  }
+
+  let failures = 0;
+  const fail = (message) => {
+    failures += 1;
+    error(file, message);
+  };
+
+  const { collections: validate } = await getValidators();
+  if (!validate(data)) for (const err of validate.errors) fail(formatAjvError(err));
+
+  const list = Array.isArray(data?.collections) ? data.collections : [];
+  const firstIndex = new Map();
+  list.forEach((c, i) => {
+    if (typeof c?.id === 'string') {
+      if (firstIndex.has(c.id)) fail(`/collections/${i}/id "${c.id}" is already used by /collections/${firstIndex.get(c.id)}`);
+      else firstIndex.set(c.id, i);
+    }
+    if (!Array.isArray(c?.projects)) return;
+    c.projects.forEach((id, k) => {
+      if (typeof id === 'string' && !knownIds.has(id)) {
+        fail(`/collections/${i}/projects/${k} "${id}" has no entry: expected ${displayPath(path.join(dir, `${id}.json`))}`);
+      }
+    });
+  });
+
+  return failures === 0 ? list : [];
+}
+
+/**
+ * Load every file in a projects directory and run all offline checks.
+ * `collectionsFile` defaults to the root collections.json for the real
+ * projects/ directory and to none for any other directory (fixtures, PR checks).
+ * Returns {
+ *   projects: [{ file, data }], collections: [...], problems: [{ file, severity, message }]
+ * }. `projects` only contains entries that parsed and passed schema validation;
+ * `collections` is [] unless the collections file is fully valid.
+ */
+export async function loadAndCheckProjects(dir = PROJECTS_DIR, { collectionsFile } = {}) {
   const validate = await getSchemaValidator();
   const problems = [];
   const projects = [];
   const error = (file, message) => problems.push({ file, severity: 'error', message });
+  if (collectionsFile === undefined) {
+    // path.relative, not ===: it ignores drive-letter case on Windows.
+    collectionsFile = path.relative(PROJECTS_DIR, path.resolve(dir)) === '' ? COLLECTIONS_PATH : null;
+  }
 
   let names;
   try {
@@ -79,8 +154,12 @@ export async function loadAndCheckProjects(dir = PROJECTS_DIR) {
       .sort((a, b) => a.name.localeCompare(b.name));
   } catch (err) {
     error(dir, `cannot read projects directory: ${err.message}`);
-    return { projects, problems };
+    return { projects, collections: [], problems };
   }
+
+  // Every <id>.json file counts as a known id for collections, valid or not, so a
+  // broken entry isn't reported a second time as missing from collections.json.
+  const knownIds = new Set(names.filter((n) => n.isFile && n.name.endsWith('.json')).map((n) => n.name.slice(0, -'.json'.length)));
 
   for (const { name, isFile } of names) {
     const file = path.join(dir, name);
@@ -125,5 +204,6 @@ export async function loadAndCheckProjects(dir = PROJECTS_DIR) {
     }
   }
 
-  return { projects, problems };
+  const collections = collectionsFile ? await checkCollections(collectionsFile, dir, knownIds, error) : [];
+  return { projects, collections, problems };
 }

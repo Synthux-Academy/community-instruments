@@ -1,12 +1,14 @@
 #!/usr/bin/env node
-// Validate every entry in projects/.
+// Validate every entry in projects/ and the collections in collections.json.
 //
-// Usage: node scripts/validate.mjs [--offline] [--all | --only <ids>] [--dir <path>] [--summary <file>]
-//   --offline        skip online repository checks
-//   --all            online-check every entry (default when --only is not given)
-//   --only <ids>     online-check only these comma-separated ids (at most MAX_ONLY)
-//   --dir <path>     validate a different projects directory (used by tests and check-repos.yml)
-//   --summary <file> write a Markdown summary of all problems (used by the workflows)
+// Usage: node scripts/validate.mjs [--offline] [--all | --only <ids>] [--dir <path>] [--collections <file>] [--summary <file>]
+//   --offline            skip online repository checks
+//   --all                online-check every entry (default when --only is not given)
+//   --only <ids>         online-check only these comma-separated ids (at most MAX_ONLY)
+//   --dir <path>         validate a different projects directory (used by tests and check-repos.yml)
+//   --collections <file> check this collections file against the directory. Defaults to
+//                        collections.json for projects/ and to none for any other --dir
+//   --summary <file>     write a Markdown summary of all problems (used by the workflows)
 //
 // Env: GITHUB_TOKEN is required to check github.com repos. CODEBERG_TOKEN is
 // optional for codeberg.org repos (anonymous access works, with lower limits).
@@ -28,11 +30,12 @@ const option = (name) => {
 const offline = flag('--offline');
 const only = option('--only')?.split(',').map((s) => s.trim()).filter(Boolean);
 const dir = option('--dir') ? path.resolve(option('--dir')) : PROJECTS_DIR;
+const collectionsFile = option('--collections') ? path.resolve(option('--collections')) : undefined;
 const summaryFile = option('--summary');
 const tokens = { GITHUB_TOKEN: process.env.GITHUB_TOKEN, CODEBERG_TOKEN: process.env.CODEBERG_TOKEN };
 const inActions = process.env.GITHUB_ACTIONS === 'true';
 
-const { projects, problems } = await loadAndCheckProjects(dir);
+const { projects, collections, problems } = await loadAndCheckProjects(dir, { collectionsFile });
 
 if (offline) {
   console.log('Online checks skipped (--offline).');
@@ -48,7 +51,7 @@ if (offline) {
   for (const p of targets) problems.push(...(await checkRepo(p, { tokens })));
 }
 
-report(problems, projects.length);
+report(problems, projects.length, collections.length);
 if (summaryFile) await writeFile(summaryFile, markdownSummary(problems));
 process.exit(problems.some((p) => p.severity === 'error') ? 1 : 0);
 
@@ -60,7 +63,7 @@ function escapeAnnotation(s, isProperty = false) {
   return r;
 }
 
-function report(list, count) {
+function report(list, count, collectionCount) {
   for (const p of list) {
     const rel = displayPath(p.file);
     const line = `${p.severity === 'error' ? 'ERROR' : 'WARNING'} ${rel}: ${p.message}`;
@@ -69,7 +72,7 @@ function report(list, count) {
   }
   const errors = list.filter((p) => p.severity === 'error').length;
   const warnings = list.length - errors;
-  console.log(`\nChecked ${count} valid entr${count === 1 ? 'y' : 'ies'}: ${errors} error(s), ${warnings} warning(s).`);
+  console.log(`\nChecked ${count} valid entr${count === 1 ? 'y' : 'ies'} and ${collectionCount} valid collection(s): ${errors} error(s), ${warnings} warning(s).`);
 }
 
 function markdownSummary(list) {

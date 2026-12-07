@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "touch-ping",
+  "name": "Touch PING",
+  "description": "A percussive filter bank for experimental percussion, polymetric rhythms and spectral processing: seven resonant voices, each with its own step sequencer.",
+  "author": { "name": "Hudson Kwantes", "url": "https://github.com/hudsonkwantes" },
+  "repo": "https://github.com/hudsonkwantes/TouchPing",
+  "platform": "touch",
+  "tags": ["drum", "fx", "experimental"]
+}

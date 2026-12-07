@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "alpha",
+  "name": "Alpha",
+  "description": "Featured in one collection, also a member of a second.",
+  "author": { "name": "Someone" },
+  "repo": "https://github.com/someone/alpha",
+  "platform": "touch",
+  "tags": ["looper", "fx"]
+}

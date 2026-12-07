@@ -6,7 +6,7 @@ Thanks for sharing your work! This guide walks you through listing a project in 
 
 This repository is a **community directory**: a list of projects made by community members for Synthux platforms, with a link to each project's own repository on GitHub or Codeberg.
 
-- **Listing is not endorsement.** Synthux does not test, review, or audit the code or firmware of listed projects.
+- **Listing is not endorsement.** Maintainers check each entry (see [What reviewers check](#5-what-reviewers-check)), but Synthux does not test or audit the code or firmware of listed projects. This includes the Synthux Residency collections, which Synthux selects and their artists maintain.
 - The directory only links to your repository. It does not host or mirror your files, and it does not flash firmware.
 - Everything about your project (code, instructions, downloads) stays in your repository.
 
@@ -42,9 +42,34 @@ You can do all of this in the GitHub web interface: in your fork, use "Add file 
 | `author.url` | no | A link to your homepage or profile. Must start with `https://`. |
 | `repo` | yes | Your repository URL, exactly like `https://github.com/you/your-project` or `https://codeberg.org/you/your-project`. No trailing `/`, no `.git`, no sub-paths. Other hosts aren't supported yet. |
 | `platform` | yes | One of `spotykach`, `touch`, `audrey` (see [Platforms](#9-platforms)). |
+| `tags` | no | 1 to 4 tags from the [list below](#tags), for example `["looper", "fx"]`. Leave it out if none fit. |
 | `firmware` | no | **Reserved for future flashing support; ignored for now.** You may leave it out. |
 
 Any other field is rejected, so typos are caught early.
+
+Collections such as Residency 2026 are not a field: maintainers keep them in `collections.json`. You don't need to edit it.
+
+### Tags
+
+Pick the tags that describe what the firmware does, most important first. Use lowercase, exactly as listed.
+
+| Tag | Use it for |
+|---|---|
+| `synth` | Plays notes or tones. |
+| `fx` | Processes incoming audio, including filters and filter banks. |
+| `sampler` | Records or loads samples and plays them back. |
+| `looper` | Records and repeats loops. |
+| `drum` | Drums and percussion. |
+| `sequencer` | Step or pattern sequencing. |
+| `granular` | Granular processing or synthesis. |
+| `drone` | Sustained tones and drones. |
+| `ambient` | Textures and soundscapes. |
+| `generative` | Plays on its own from rules or randomness. |
+| `experimental` | Unusual sounds or ways of playing. |
+| `midi` | Sends or receives MIDI. |
+| `utility` | Tools such as tuners, test or calibration firmware. |
+
+**Need a tag that isn't listed?** Open an issue. Adding one is a small change to the schema by a maintainer.
 
 ### Full example
 
@@ -56,7 +81,8 @@ Any other field is rejected, so typos are caught early.
   "description": "A one-line description of what this firmware does.",
   "author": { "name": "Jane Doe", "url": "https://example.com" },
   "repo": "https://github.com/janedoe/example-project",
-  "platform": "touch"
+  "platform": "touch",
+  "tags": ["synth", "fx"]
 }
 ```
 

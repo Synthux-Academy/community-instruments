@@ -59,6 +59,16 @@
       "description": "The single Synthux platform this firmware targets.",
       "enum": ["spotykach", "touch", "audrey"]
     },
+    "tags": {
+      "description": "Optional descriptive tags, 1 to 4, from a fixed vocabulary of lowercase slugs.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": {
+        "enum": ["synth", "fx", "sampler", "looper", "drum", "sequencer", "granular", "drone", "ambient", "generative", "experimental", "midi", "utility"]
+      }
+    },
     "firmware": {
       "description": "RESERVED for future flashing support. Ignored by the site in schema_version 1.",
       "type": "object",

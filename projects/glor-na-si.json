@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "glor-na-si",
+  "name": "Glór na Sí: Voice of the Mound",
+  "description": "Inspired by the passage and chamber at Newgrange: layer voices, frame drum and stone taps in loops, then walk towards an imagined ceremony inside the mound.",
+  "author": { "name": "Joe Holland (SquareWave Studio)", "url": "https://squarewave-studio.github.io/glor-na-si/" },
+  "repo": "https://github.com/squarewave-studio/glor-na-si",
+  "platform": "touch",
+  "tags": ["looper", "sampler", "ambient"]
+}

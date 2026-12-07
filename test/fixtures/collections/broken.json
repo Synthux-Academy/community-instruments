@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "collections": [
+    { "id": "cohort-a", "title": "A", "description": "d", "featured": true, "projects": ["plain", "missing-one", "plain"] },
+    { "id": "cohort-a", "title": "A again", "description": "d", "featured": false, "projects": ["alpha"] },
+    { "id": "all", "title": "Reserved", "description": "d", "featured": false, "projects": ["beta"], "colour": "red" },
+    { "id": "no-projects", "title": "Empty", "description": "d", "url": "http://example.com", "featured": "yes", "projects": [] }
+  ]
+}
