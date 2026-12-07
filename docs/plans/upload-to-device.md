@@ -8,7 +8,7 @@ Each Simple Touch entry gets an **Upload to device** button. It opens the in-bro
 
 ### 1. One source: `simple-touch-labels/flash.js`, copied unchanged
 
-- `static/flash.js` is `simple-touch-labels/flash.js` at `c17b015`, byte for byte. Fixes go to `simple-touch-labels` first, then get copied here.
+- `static/flash.js` is `simple-touch-labels/flash.js` at `c540ed9`, byte for byte. Fixes go to `simple-touch-labels` first, then get copied here.
 - `static/vendor/webdfu/` (Electrosmith's Programmer) and `static/vendor/libdaisy/` (bootloader v6.4, built-in USB, 2-second wait) are copied unchanged too, with their licenses.
 - `build-site.mjs` copies `static/` into `dist/`. `flash.js` reads the bootloader from `vendor/libdaisy/` next to the page, so the paths must stay as they are.
 - `flash.js` expects four globals from `simple-touch-labels`: `esc`, `escAttr`, `normRepo` (core.js) and `loadDirectory` (community.js). The page sets them before it loads `flash.js`. `loadDirectory` reads this site's own `projects.json`.

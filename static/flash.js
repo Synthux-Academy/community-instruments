@@ -159,6 +159,8 @@ function openFlash({name='', repo=''}={}){
   }
   /* fall back to a file from this computer, with the reason */
   function manual(html){ src.innerHTML=html; local.open=true; }
+  /* no .bin to pull: the firmware may still be in the repository or on the creator's site, with its own install steps */
+  const findBin=head=>manual(`<b>${head}</b> Find the firmware's <code>.bin</code> in the creator's <a href="${escAttr(normRepo(repo))}" target="_blank">repository ↗</a> or on their website, and follow their install instructions. To upload it from here, download the <code>.bin</code>, then choose it below.`);
   async function pull(rel, a){
     const n=++loads; fw=null; box.hidden=true; if(boot) boot.hidden=true; ready();
     const label=`${rel.tag} · ${a.name}`;
@@ -211,8 +213,8 @@ function openFlash({name='', repo=''}={}){
     const entry=directoryFirmware(repo);
     try{ rel=await latestRelease(repo); }
     catch(err){ return manual(`The release list could not be read (${esc(err.message)}). Download the <code>.bin</code> from${relLink}, then choose it below.`); }
-    if(!rel) return manual('This repository has no release. Choose a <code>.bin</code> below.');
-    if(!rel.assets.length) return manual(`The latest release has no <code>.bin</code> file.${relLink} Choose one below.`);
+    if(!rel) return findBin('This repository has no release.');
+    if(!rel.assets.length) return findBin('The latest release has no <code>.bin</code> file.');
     const block=await entry, assets=patternAssets(rel.assets, block.asset_pattern);
     if(typeof block.min_bootloader==='string') minBoot=block.min_bootloader.trim().slice(0,16);
     if(assets.length>1){
