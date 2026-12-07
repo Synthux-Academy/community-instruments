@@ -1,7 +1,7 @@
 // Online-check adapters, exercised against a stubbed fetch (no network).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkRepo, parseRepo } from '../scripts/hosts.mjs';
+import { checkRepo, parseRepo, projectUrl } from '../scripts/hosts.mjs';
 
 const entry = (repo, extra = {}) => ({ file: 'projects/x.json', data: { id: 'x', repo, ...extra } });
 
@@ -139,4 +139,11 @@ test('path entry: rate limits on the folder only warn', async () => {
   const { fetchImpl } = stubFetch({ [api]: [200, {}], [`${api}/contents/touchtape`]: [403, null] });
   const m = messages(await checkRepo(entry('https://github.com/synthux/residency', { path: 'touchtape' }), { fetchImpl, tokens: { GITHUB_TOKEN: 't' } }));
   assert.deepEqual(m, ['warning: could not verify folder "touchtape" for https://github.com/synthux/residency (HTTP 403); will not fail the build']);
+});
+
+test('projectUrl links the repo, or the folder in each host\'s URL form', () => {
+  assert.equal(projectUrl({ repo: 'https://github.com/a/b' }), 'https://github.com/a/b');
+  assert.equal(projectUrl({ repo: 'https://github.com/a/b', path: 'x/y' }), 'https://github.com/a/b/tree/HEAD/x/y');
+  // Codeberg (Forgejo) has no tree/HEAD route; src/HEAD redirects to the default branch.
+  assert.equal(projectUrl({ repo: 'https://codeberg.org/a/b', path: 'x' }), 'https://codeberg.org/a/b/src/HEAD/x');
 });

@@ -1,6 +1,6 @@
 # Plan: Residency 2026, collections, tags and filtering
 
-Branch: `residency-collections-tags`. Status: Phases 0 to 2 done. Phase 3 not started.
+Branch: `residency-collections-tags`. Status: Phases 0 to 3 done. Phase 4 (`simple-touch-labels`) not started.
 
 ## Goals
 
@@ -35,7 +35,7 @@ TouchTape and Touch PING stay in `Synthux-Academy/residency-2026` (`touchtape/`,
 
 - Schema: optional `path`, relative folder, pattern `^[A-Za-z0-9][A-Za-z0-9._-]*(/[A-Za-z0-9][A-Za-z0-9._-]*)*$` (no leading slash, no `..`).
 - Duplicate check key: `repo + path + platform`.
-- Page link: `<repo>/tree/HEAD/<path>`. No extra `homepage` field.
+- Page link: `<repo>/tree/HEAD/<path>` on GitHub, `<repo>/src/HEAD/<path>` on Codeberg (Forgejo has no `tree/HEAD` route; `src/HEAD` redirects to the default branch). `projectUrl()` in `scripts/hosts.mjs` builds both. No extra `homepage` field.
 - Online checks (`scripts/hosts.mjs`) for `path` entries: the folder must exist and hold a README. Skip the releases check, because monorepo releases are shared between entries.
 - Prerequisite in `residency-2026`: add a `README.md` to `touchtape/` (from `touchtape_notion.md`) and to `touch-ping/` (linking `TOUCH_PING_MANUAL.pdf`). Done in `residency-2026` commit `5284736`.
 - TouchTape is moving to the author's own repo, `NikitaLoginov/touch_tape`. It is public and has source, a LICENSE and the original Notion-style README. The new folder README is not in it yet, and it has no release yet. Keep the `residency-2026` + `path` entry until it has a release. Then set `repo` to `https://github.com/NikitaLoginov/touch_tape` and drop `path`: a one-file change to `projects/touchtape.json`.
@@ -77,7 +77,7 @@ Filter bar:
 Script:
 - One inline `<script>`, no dependencies, no embedded JSON. It reads `data-tags`, `data-platform` and `data-collections` from each `[data-project]` card or row and toggles `hidden`. Cards and rows share the same code.
 - Without JS, every section and table renders in full. The filter bar ships with `hidden` and the script reveals it.
-- Expected size: 120 to 150 lines.
+- Expected size: 120 to 150 lines. Actual: about 115, in `scripts/page-filters.js`. `build-site.mjs` inlines the file and refuses one that contains `<script`, `</script` or `<!--`.
 - `test/validate.test.mjs`: allow exactly one inline `<script>` without `src`. Still forbid `<script src`, `<img`, `<iframe` and `@import`. Keep the XSS and escaping tests.
 
 ### 6. Notice banner copy
@@ -94,6 +94,8 @@ Script:
 - **Lists:** text-only card grid (`.instrument-grid`: title, author, description, tag pills) for featured collections. Compact table (name, description, tags, author, platform) for the rest. On narrow screens the table rows stack.
 - **Fonts:** Synthux Typekit `https://use.typekit.net/sya2lhc.css` (`altivo`, `fractul-variable`) with a system font fallback. The kit already serves `synthux-academy.github.io/residency-2026/`, the same host as this page. Local `file://` previews fall back to system fonts. The test allows this one `<link>`.
 - **Colour scheme:** dark only. Remove the `prefers-color-scheme` block and set `color-scheme: dark`.
+- **Wordmark:** `scripts/wordmark.svg`, copied verbatim from the `residency-2026` page.
+- **Font loading:** the kit uses `font-display: auto`, so text can stay invisible for up to 3 s on a slow connection (same as `residency-2026`). Switching the kit to `swap` in Adobe Fonts would fix both pages.
 
 ---
 
@@ -248,12 +250,12 @@ Monorepo entry:
 - [x] Run `npm run validate` and `npm run validate:online` (with `GITHUB_TOKEN`): 16 entries, 1 collection, 0 errors. Two warnings, both on existing entries: `terrarium` and `tribaltouch` have no releases.
 
 ### Phase 3: directory page
-- [ ] Visual shell: topbar, palette, `.banner` notice with the new copy, Typekit link, dark only.
-- [ ] Featured collection section with card grid. Table for everything else, with tag pills and collection badges.
-- [ ] Tabs, filter bar and URL state in one inline script, driven by `data-*` attributes.
-- [ ] Emit `collections` (top level and per project) and `tags` in `dist/projects.json`.
-- [ ] Update `test/validate.test.mjs` for the inline script and the Typekit link. Run `npm test` and `npm run build`.
-- [ ] Check `dist/index.html` on desktop, on a narrow viewport and with JS disabled.
+- [x] Visual shell: topbar, palette, `.banner` notice with the new copy, Typekit link, dark only.
+- [x] Featured collection section with card grid. Table for everything else, with tag pills and collection badges.
+- [x] Tabs, filter bar and URL state in one inline script, driven by `data-*` attributes.
+- [x] Emit `collections` (top level and per project) and `tags` in `dist/projects.json`.
+- [x] Update `test/validate.test.mjs` for the inline script and the Typekit link. Run `npm test` and `npm run build`.
+- [x] Check `dist/index.html` on desktop, on a narrow viewport and with JS disabled. Checked in headless Chrome: screenshots at 1280 px and 390 px, a script-free copy, 8 URL states (`--dump-dom`) and a click-through of tabs, pills, search and "Clear filters".
 
 ### Phase 4: `simple-touch-labels`
 - [ ] `scripts/community-index.mjs`: use `p.tags` (fallback `listing.tags`) and `p.collections`. For `path` entries, read the label file and README from the folder and skip the release lookup.

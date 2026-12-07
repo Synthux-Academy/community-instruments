@@ -1,6 +1,6 @@
 # Synthux Community Projects
 
-A directory of community-made projects for Synthux platforms (Spotykach, Simple Touch, Audrey), hosted on GitHub or Codeberg. Each project is one JSON file in [`projects/`](projects/). CI validates entries on every pull request, and a static page is published to GitHub Pages on every merge to `main`.
+A directory of projects for Synthux platforms (Spotykach, Simple Touch, Audrey) by independent makers and Synthux Residency artists, hosted on GitHub or Codeberg. Each project is one JSON file in [`projects/`](projects/). CI validates entries on every pull request, and a static page is published to GitHub Pages on every merge to `main`.
 
 Listing is not endorsement. Maintainers check each entry and Synthux selects the Residency projects, but Synthux does not test or audit listed firmware, Residency projects included.
 
@@ -25,18 +25,24 @@ open dist/index.html
 
 `validate.mjs` flags: `--offline` (skip online checks), `--only <id,id>` (online-check only these entries, max 10), `--all` (online-check every entry; the default without `--only`), `--dir <path>` (validate another directory), `--collections <file>` (check this collections file against the directory; defaults to `collections.json` for `projects/` and to none for any other `--dir`), `--summary <file>` (write a Markdown problem table). `build-site.mjs` takes `--dir`, `--collections` and `--out`.
 
-## Tags, folders and collections
-
-- **Tags:** entries may list 1 to 4 `tags` from a fixed vocabulary in [`schema/project.schema.json`](schema/project.schema.json). The list and their meanings are in [CONTRIBUTING.md](CONTRIBUTING.md#tags).
-- **Folders:** an entry may set `path` to a folder inside its repository, for monorepos. Duplicates are keyed on repo + path + platform. The online check looks for the folder and its README, and skips the releases check.
-- **Collections:** [`collections.json`](collections.json) groups entries into maintainer-owned collections, such as a Synthux Residency cohort. [`schema/collections.schema.json`](schema/collections.schema.json) defines the format. `validate.mjs` reports any listed id without a `projects/<id>.json` and any id listed twice in one collection. Contributors don't edit this file, and CODEOWNERS requires a maintainer review for it.
-
 To check a PR locally as a reviewer, stay on an up-to-date `main` (don't check out the PR: its scripts would run with your token) and run:
 
 ```sh
 node scripts/pr-entries.mjs <pr-number> .pr-check/projects   # prints the changed ids
 GITHUB_TOKEN=$(gh auth token) node scripts/validate.mjs --dir .pr-check/projects --only <ids>
 ```
+
+## Tags, folders and collections
+
+- **Tags:** entries may list 1 to 4 `tags` from a fixed vocabulary in [`schema/project.schema.json`](schema/project.schema.json). The list and their meanings are in [CONTRIBUTING.md](CONTRIBUTING.md#tags).
+- **Folders:** an entry may set `path` to a folder inside its repository, for monorepos. Duplicates are keyed on repo + path + platform. The online check looks for the folder and its README, and skips the releases check.
+- **Collections:** [`collections.json`](collections.json) groups entries into maintainer-owned collections, such as a Synthux Residency cohort. [`schema/collections.schema.json`](schema/collections.schema.json) defines the format. `validate.mjs` reports any listed id without a `projects/<id>.json` and any id listed twice in one collection. Contributors don't edit this file, and CODEOWNERS requires a maintainer review for it. Set `featured: true` on the current cohort: the page shows featured collections first, and the header links to the first featured collection's `url`.
+
+## Directory page
+
+`build-site.mjs` writes one static page in the `residency-2026` / synthux.academy style, dark only. Featured collections come first as card grids. Every other entry is in a table, with a badge for each collection it belongs to. Without JS, every section renders in full.
+
+[`scripts/page-filters.js`](scripts/page-filters.js) is inlined as the page's only script. It adds tabs (All, one per collection, Community), tag pills, platform pills (only when more than one platform is listed) and search, and keeps the state in the URL, for example `?collection=residency-2026&tag=looper&q=tape`. It reads only the `data-*` attributes on each card and row. The Synthux Typekit stylesheet is the only external resource; local `file://` previews may fall back to system fonts.
 
 ## Deployment
 
@@ -49,7 +55,7 @@ GITHUB_TOKEN=$(gh auth token) node scripts/validate.mjs --dir .pr-check/projects
 
 **Setup:** in the repository settings, go to **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**.
 
-`dist/projects.json` is a stable, machine-readable list of all entries (`{ schema_version, generated_at, projects }`), meant for future tooling.
+`dist/projects.json` is a stable, machine-readable list of all entries and collections (`{ schema_version, generated_at, collections, projects }`), meant for tooling such as `simple-touch-labels`. Each project in a collection also lists its collection ids in `collections`.
 
 ## Future extensions
 
