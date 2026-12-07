@@ -6,9 +6,11 @@
 // Env: GITHUB_REPOSITORY ("owner/repo") sets the repo used for the header and footer links.
 //
 // The page works without JS: every section and table renders in full. The one
-// inline script (page-filters.js) adds tabs, tag and platform pills and search
-// on top, reading only the data-* attributes written here.
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+// inline script (page-filters.js, then page-flash.js) adds tabs, tag and platform
+// pills and search, reading only the data-* attributes written here, and the
+// Upload to device buttons. static/ is copied into dist/ as is: page-flash.js
+// loads flash.js and webdfu from there on the first click.
+import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { PROJECTS_DIR, ROOT, displayPath, escapeHtml, loadAndCheckProjects } from './lib.mjs';
 
@@ -313,6 +315,48 @@ td.name { min-width: 18rem; }
 .desc { margin: 4px 0 0; max-width: 70ch; color: var(--soft); font-size: 13.5px; }
 .platform { color: var(--soft); white-space: nowrap; }
 
+/* Upload to device: buttons added by page-flash.js, dialog built by flash.js. */
+.btn-flash { position: relative; z-index: 1; padding: 6px 11px 7px; }
+.btn-flash:disabled { opacity: .6; cursor: progress; }
+.flash-row { margin-top: 10px; }
+.card .flash-row { margin-top: auto; padding-top: 14px; }
+.card .tags + .flash-row { margin-top: 0; padding-top: 12px; }
+.card:hover .btn-flash { color: var(--dark-text); border-color: var(--dark-text); }
+.card .btn-flash:hover { color: var(--cream); background: var(--dark-text); border-color: var(--dark-text); }
+dialog.flash { --ok: #3fb97a; --warn: #ff8a78; width: min(100% - 32px, 760px); max-height: calc(100vh - 32px); overflow-y: auto; padding: 24px 28px; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 24px 64px rgba(0, 0, 0, .78); }
+dialog.flash::backdrop { background: rgba(0, 0, 0, .75); backdrop-filter: blur(4px); }
+dialog.flash .modal { display: flex; flex-direction: column; gap: 14px; }
+dialog.flash .mhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 2px solid var(--border); font: 700 18px/1.25 var(--font-display); text-transform: uppercase; }
+dialog.flash .hint { margin: 0; color: var(--muted); font-size: 13.5px; }
+dialog.flash .fw-summary { display: grid; gap: 10px; padding-bottom: 16px; border-bottom: 2px solid var(--border); }
+dialog.flash .fw-summary p { margin: 0; }
+dialog.flash .fw-author { color: var(--cream); font-size: 14px; font-weight: 500; }
+dialog.flash .fw-desc { max-width: 70ch; color: var(--soft); font-size: 14.5px; }
+dialog.flash .fw-links { display: flex; flex-wrap: wrap; gap: 8px; }
+dialog.flash button { cursor: pointer; color: var(--text); background: transparent; border: 1px solid var(--text); border-radius: 6px; padding: 7px 12px 8px; font: 500 12px/1.2 var(--font-body); text-transform: uppercase; letter-spacing: .04em; transition: all .3s ease-in-out; }
+dialog.flash button.primary { color: var(--dark-text); background: var(--text); }
+dialog.flash button:hover:not(:disabled) { color: var(--dark-text); background: var(--cream); border-color: var(--cream); }
+dialog.flash button:disabled { opacity: .45; cursor: not-allowed; }
+dialog.flash select, dialog.flash input[type="file"] { width: 100%; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font: 400 14px/1.3 var(--font-body); }
+dialog.flash select:focus-visible, dialog.flash summary:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+dialog.flash summary { cursor: pointer; color: var(--cream); font-size: 14px; font-weight: 600; }
+dialog.flash details > input { margin-top: 8px; }
+dialog.flash .notice { padding: 14px 16px; background: var(--panel-alt); border: 1px solid var(--cream); border-left-width: 4px; border-radius: 6px; font-size: 14px; }
+dialog.flash .notice.warn { border-color: var(--warn); }
+dialog.flash .notice p { margin: 0 0 8px; }
+dialog.flash .notice > :last-child { margin-bottom: 0; }
+dialog.flash code { font: 13px ui-monospace, Consolas, monospace; }
+dialog.flash ol { margin: 8px 0; padding-left: 1.4em; }
+dialog.flash li { margin: .35em 0; }
+dialog.flash li.done { color: var(--muted); }
+dialog.flash li.done::marker { content: "✓ "; color: var(--ok); font-weight: 700; }
+dialog.flash .flashgo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+dialog.flash progress { flex: 1 1 160px; min-width: 120px; height: 10px; accent-color: var(--cream); }
+dialog.flash .status { flex: 1 1 100%; color: var(--muted); font-size: 13.5px; }
+dialog.flash .status:empty { display: none; }
+dialog.flash .status.ok { color: var(--ok); font-weight: 700; }
+dialog.flash .status.err { color: var(--warn); }
+
 .no-match, .empty { margin: 0 0 24px; padding: 24px 20px; color: var(--soft); background: var(--panel); border-radius: 10px; }
 .no-match p { margin: 0 0 12px; }
 footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
@@ -340,11 +384,17 @@ if (errors.length) {
 
 const entries = projects.map((p) => p.data);
 const repoUrl = `https://github.com/${process.env.GITHUB_REPOSITORY || DEFAULT_REPOSITORY}`;
-const script = await readFile(path.join(ROOT, 'scripts', 'page-filters.js'), 'utf8');
-// These sequences change how browsers parse an inline script's content.
-if (/<\/?script|<!--/i.test(script)) throw new Error('scripts/page-filters.js must not contain "<script", "</script" or "<!--"');
+const scripts = [];
+for (const name of ['page-filters.js', 'page-flash.js']) {
+  const text = (await readFile(path.join(ROOT, 'scripts', name), 'utf8')).trim();
+  // These sequences change how browsers parse an inline script's content.
+  if (/<\/?script|<!--/i.test(text)) throw new Error(`scripts/${name} must not contain "<script", "</script" or "<!--"`);
+  scripts.push(text);
+}
+const script = scripts.join('\n\n');
 
 await mkdir(outDir, { recursive: true });
+await cp(path.join(ROOT, 'static'), outDir, { recursive: true });
 await writeFile(path.join(outDir, 'index.html'), renderPage(entries, collections, repoUrl, script));
 await writeFile(path.join(outDir, 'projects.json'), renderJson(entries, collections));
 await writeFile(path.join(outDir, '.nojekyll'), '');

@@ -2,10 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 import { escapeHtml } from '../scripts/lib.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -131,7 +132,7 @@ test('HTML-significant characters render as inert text', () => {
 });
 
 test('page has one inline script and the Typekit stylesheet as its only external resource', () => {
-  const { html } = build(path.join(ROOT, 'projects'));
+  const { out, html } = build(path.join(ROOT, 'projects'));
   assert.equal(html.match(/<script/gi).length, 1);
   assert.match(html, /<script>\n/);
   assert.deepEqual(html.match(/<link [^>]*>/gi), ['<link rel="stylesheet" href="https://use.typekit.net/sya2lhc.css">']);
@@ -140,6 +141,31 @@ test('page has one inline script and the Typekit stylesheet as its only external
     assert.match(a, /target="_blank"/);
     assert.match(a, /rel="noopener noreferrer"/);
   }
+  // The uploader's scripts load from this site, and only after a click.
+  const inline = html.slice(html.indexOf('<script>'), html.indexOf('</script>'));
+  assert.doesNotMatch(inline, /https?:\/\//);
+  const loaded = [...inline.matchAll(/'([\w/.-]+\.js)'/g)].map((m) => m[1]);
+  assert.deepEqual(loaded, ['vendor/webdfu/dfu.js', 'vendor/webdfu/dfuse.js', 'flash.js']);
+  for (const file of [...loaded, 'vendor/libdaisy/dsy_bootloader_v6_4-intdfu-2000ms.bin', 'vendor/webdfu/LICENSE', 'vendor/libdaisy/LICENSE']) {
+    assert.ok(existsSync(path.join(out, file)), `dist/${file} is missing`);
+  }
+  rmSync(out, { recursive: true });
+});
+
+test('flash.js reads where a firmware runs, and the vendored bootloader is intact', () => {
+  const context = vm.createContext({});
+  vm.runInContext(readFileSync(path.join(ROOT, 'static', 'flash.js'), 'utf8'), context);
+  const kind = (bytes) => context.firmwareKind(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+  const header = (sp, reset) => {
+    const b = Buffer.alloc(8);
+    b.writeUInt32LE(sp, 0);
+    b.writeUInt32LE(reset, 4);
+    return b;
+  };
+  assert.equal(kind(readFileSync(path.join(ROOT, 'static', 'vendor', 'libdaisy', 'dsy_bootloader_v6_4-intdfu-2000ms.bin'))), 'internal');
+  assert.equal(kind(header(0x20020000, 0x90040401)), 'qspi');
+  assert.equal(kind(header(0x24080000, 0x24000401)), 'sram');
+  assert.equal(kind(Buffer.from('<!doctype html>')), 'unknown');
 });
 
 test('page is dark only, carries the notice, and works without JS', () => {
@@ -207,7 +233,7 @@ test('empty directory shows the empty state', () => {
   assert.doesNotMatch(html, /<table/);
 });
 
-test('optional reserved firmware block stays valid', () => {
+test('optional firmware block stays valid', () => {
   assert.equal(run('validate.mjs', '--offline', '--dir', fixture('future')).status, 0);
 });
 

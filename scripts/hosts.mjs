@@ -108,7 +108,7 @@ export async function checkRepo({ file, data }, { tokens = {}, fetchImpl = fetch
 
   const releases = await api(adapter.releasesPath(base));
   if (Array.isArray(releases.body)) {
-    if (releases.body.length === 0) add('warning', `/repo ${data.repo} has no releases (future flashing support will need them)`);
+    if (releases.body.length === 0) add('warning', `/repo ${data.repo} has no releases (Upload to device on the directory page needs one)`);
   } else {
     couldNotVerify('releases', releases);
   }
