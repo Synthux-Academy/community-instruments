@@ -136,7 +136,7 @@ function openFlash({name='', repo=''}={}){
     <details id="fLocal"><summary>Use a file from this computer</summary><input type="file" accept=".bin,application/octet-stream" aria-label="Firmware .bin file"></details>
     <section class="notice" id="fAdvice" hidden aria-live="polite"></section>
     ${hasUsb? '<div class="flashgo"><button type="button" id="fBoot" hidden title="Writes the Daisy bootloader to internal flash">Install bootloader</button><button type="button" class="primary" id="fGo" disabled>Connect and flash</button><progress id="fBar" max="1" value="0" hidden></progress><span class="status" id="fStatus" aria-live="polite"></span></div>'
-      : '<p class="hint flashwarn">This browser has no WebUSB, so it can\'t reach the Daisy. Open this page over HTTPS in Chrome or Edge to upload.</p>'}
+      : `<div class="notice warn"><p><b>This browser cannot connect to the Daisy microcontroller.</b> Open this page in Chrome or Edge to install from the browser. Or download the <code>.bin</code>${relUrl? ` from <a href="${escAttr(relUrl)}" target="_blank">Releases ↗</a>` : ''} and install it from a terminal (command line), as the creator's instructions describe.</p></div>`}
     <p class="hint">On Windows the first upload can need the <a href="https://docs.daisy.audio/tutorials/zadig" target="_blank">WinUSB driver ↗</a>. If the upload fails, try the <a href="${DAISY_PROGRAMMER}" target="_blank">Daisy Web Programmer ↗</a>.</p></form>`;
   const q=s=>d.querySelector(s), src=q('#fSrc'), pick=q('#fPick'), local=q('#fLocal'), box=q('#fAdvice'), boot=q('#fBoot'), go=q('#fGo'), bar=q('#fBar'), status=q('#fStatus'), close=q('#fClose');
   const relLink= relUrl? ` <a href="${escAttr(relUrl)}" target="_blank">Releases ↗</a>` : '';

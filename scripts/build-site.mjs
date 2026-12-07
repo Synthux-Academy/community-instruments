@@ -355,7 +355,7 @@ dialog.flash progress { flex: 1 1 160px; min-width: 120px; height: 10px; accent-
 dialog.flash .status { flex: 1 1 100%; color: var(--muted); font-size: 13.5px; }
 dialog.flash .status:empty { display: none; }
 dialog.flash .status.ok { color: var(--ok); font-weight: 700; }
-dialog.flash .status.err, dialog.flash .flashwarn { color: var(--warn); }
+dialog.flash .status.err { color: var(--warn); }
 
 .no-match, .empty { margin: 0 0 24px; padding: 24px 20px; color: var(--soft); background: var(--panel); border-radius: 10px; }
 .no-match p { margin: 0 0 12px; }

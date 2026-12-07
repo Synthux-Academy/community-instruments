@@ -8,7 +8,7 @@ Each Simple Touch entry gets an **Upload to device** button. It opens the in-bro
 
 ### 1. One source: `simple-touch-labels/flash.js`, copied unchanged
 
-- `static/flash.js` is `simple-touch-labels/flash.js` at `c540ed9`, byte for byte. Fixes go to `simple-touch-labels` first, then get copied here.
+- `static/flash.js` is `simple-touch-labels/flash.js` at `e68608e`, byte for byte. Fixes go to `simple-touch-labels` first, then get copied here.
 - `static/vendor/webdfu/` (Electrosmith's Programmer) and `static/vendor/libdaisy/` (bootloader v6.4, built-in USB, 2-second wait) are copied unchanged too, with their licenses.
 - `build-site.mjs` copies `static/` into `dist/`. `flash.js` reads the bootloader from `vendor/libdaisy/` next to the page, so the paths must stay as they are.
 - `flash.js` expects four globals from `simple-touch-labels`: `esc`, `escAttr`, `normRepo` (core.js) and `loadDirectory` (community.js). The page sets them before it loads `flash.js`. `loadDirectory` reads this site's own `projects.json`.
@@ -43,7 +43,7 @@ Each Simple Touch entry gets an **Upload to device** button. It opens the in-bro
 - A fuller page per firmware (manual, media, Play) is an idea in ROADMAP, not part of this branch.
 - CONTRIBUTING section 1 no longer says the directory "does not flash firmware". Section 2 says releases with a `.bin` are what the button uploads.
 - The `firmware` block is no longer reserved: `flash.js` already reads `asset_pattern` (which `.bin` to pick) and `min_bootloader` (adds a warning). `hardware` is still unused. Schema description, CONTRIBUTING and README say so.
-- `check-repos` warns "has no releases (Upload to device needs one)".
+- `check-repos` warns "has no releases (Upload to device on the directory page needs one)".
 
 ## Tests
 
@@ -51,6 +51,8 @@ Each Simple Touch entry gets an **Upload to device** button. It opens the in-bro
 - Every script path the inline script loads exists in `dist/`.
 - `static/flash.js` runs in a VM: the vendored bootloader reads as an internal-flash image, a QSPI header reads as `qspi`.
 - Without JS, nothing new is hidden or shown.
+- Headless Chrome, 2026-12-07: GitHub releases (TouchBends, Clessidra), Codeberg (Degenerator), no release (Terrarium), a QSPI firmware (TouchPlaited: bootloader steps, bootloader fetched) and the proxy blocked (Releases link and file picker).
+- Hardware, 2026-12-07: Jon uploaded with the dialog to a Simple Touch, and the firmware ran.
 
 ## Not in this branch
 
