@@ -88,7 +88,7 @@ TouchTape is the fragile one: its fix lives outside the author's repo. Move that
 
 Runs in a public Synthux repo, so GitHub Actions minutes are free. Vincent's workflow already builds all 21 on a free runner with libDaisy cached.
 
-1. **Select:** every `touch` entry without the opt-out. Read the licence from the GitHub API. MIT, GPL, BSD and Apache pass. No licence is skipped (Terrarium, TribalTouch). `NOASSERTION` is checked once by hand (TouchPulsar).
+1. **Select:** every `touch` entry without the opt-out. Read the licence from the GitHub API. MIT, GPL, BSD and Apache pass. No licence and no source is skipped (Terrarium, TribalTouch: their QSPI files already fit a slot as they are, so nothing needs building). `NOASSERTION` is checked once by hand (TouchPulsar).
 2. **Build:** the commit of the latest release tag, not HEAD. Skip entries whose release asset already fits a slot (route B).
 3. **Check:** vector table and size limits on every result.
 4. **Publish:** deploy the `.bin` files and `catalog.json` with GitHub Pages, or attach them to a release. Do not commit them: every rebuild would grow the git history for good. Files on Pages need no proxy.
@@ -114,7 +114,7 @@ The manual work is one decision per issue: fix or skip. Mentioning the author in
 5. **Author-side release action.** A reusable GitHub workflow or Makefile target that builds `BOOT_NONE` and `BOOT_SRAM` on a tag and attaches both. Try it on our own three repos first, then offer it to the cohort.
 6. **Where builds and files live.** Vincent will not maintain it. Options: a Synthux-owned repo running the pipeline above, or a job in this repo. Route A files are hosted on Pages; route B files are fetched through the proxy at pack time. Settle the 60-day schedule question and the failure-issue labels here.
 7. **Voice clips.** `generate_voice_clips.py` renders a clip with edge-tts for every new entry automatically. The ElevenLabs overrides in `tools/voices_override/` are manual. Decide whether the generated clip is good enough by default.
-8. **Licences.** Redistributing a rebuilt binary is fine for MIT. Ceres is GPL-3.0: link the source and the commit. TouchPulsar is `NOASSERTION`. Terrarium and TribalTouch have no licence and no source, so Vincent's repo hosting their `.bin` needs the author's permission. Route B avoids hosting.
+8. **Licences.** Redistributing a rebuilt binary is fine for MIT. Ceres is GPL-3.0: link the source and the commit. TouchPulsar is `NOASSERTION`. Terrarium and TribalTouch have no licence and no source. Their author is fine with MultiTouch using them, and plans to rebuild both repos with their own project, ondakit, so treat the current files as temporary. Confirm the licence once the new repos are out. Route B avoids hosting either way.
 9. **Page integration.** His fork adds `static/multitouch.js`, `static/packer.js` and `scripts/page-multitouch.js`. Check them against the rules in [upload-to-device.md](upload-to-device.md): one inline script, scripts loaded on first click, no-JS page unchanged.
 
 ## Side issue: official firmwares in the community directory
@@ -134,4 +134,3 @@ Related: banks map to collections (A Official, B Residency, C Community) with 10
 
 - `build_catalog.py` builds HEAD, so a slot can differ from the release the solo upload uses.
 - `instruments_manifest.json` stores Glór na Sí as `GlÃ³r na SÃ­`. Likely `read_text()` and `write_text()` without `encoding="utf-8"` on a Windows run.
-- Terrarium and TribalTouch `.bin` files are copied into his repo without a licence.
