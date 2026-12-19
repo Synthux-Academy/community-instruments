@@ -1,6 +1,6 @@
 # Plan: MultiTouch from the directory
 
-Branch: `multitouch`. Research plan, nothing built yet.
+Branch: `multitouch`. Research plan, nothing built yet. Updated 2026-12-19 with Jon's hardware test and a [proposed direction](#proposed-direction-a-pool-and-curated-packs).
 
 MultiTouch (Vincent, [vincentltm/MultiTouch](https://github.com/vincentltm/MultiTouch)) is a bootloader for the Touch II that holds up to 30 firmwares in QSPI, in 3 banks, picked on the device with a voice menu. His fork of this repo ([vincentltm/community-instruments](https://github.com/vincentltm/community-instruments), live at [vincentltm.github.io/community-instruments](https://vincentltm.github.io/community-instruments/)) adds the pack builder to the directory page. Jon's notes on fitting several firmwares into one QSPI block: [multi-memory.html](https://jonwaterschoot.github.io/simple-touch-labels/multi-memory.html). Jon asked Cohort #02 to test their own firmware in the pack (Discord, 2026-12-12). Goal: every compatible entry in `projects/` ends up in MultiTouch without a manual step per firmware.
 
@@ -64,6 +64,57 @@ In three layers:
 
 Only layer 1 is automatic. Layers 2 and 3 are one-time fields per entry, not custom build work.
 
+### 4. Does it work on a device?
+
+Mostly. Jon tested the standard full set from Vincent's page (reported 2026-12-19): bank A with the official Synthux instruments, banks B and C with the residency and community ones. The versions are the commits in Vincent's `web/catalog/build_state.json`, not the authors' releases.
+
+| Entry | Loads | Sound | USB MIDI | Saves settings |
+|---|---|---|---|---|
+| TouchPlaited | Yes | Yes, plays normally | **No**, Windows does not recognize the device | **No** |
+| TribalTouch | Yes | **None** | Not noted | Not noted |
+| All others | Yes | Yes | Yes, where the firmware has it | Not checked |
+
+**TouchPlaited: cause not proven, the build is the main suspect.** Checked in the code and the binaries:
+
+- The catalog file is linked against a different libDaisy. TouchPlaited pins the Synthux fork at `79d048bf`. The catalog file contains the USB names from upstream libDaisy ("Electrosmith", "Daisy Seed Built In"), which the release file does not have.
+- `build_catalog.py` passes its own shared libDaisy to every entry without `use_local_libs`. TouchPlaited does not have that flag.
+- It is also `main` at `b6e43e4`, 34 commits after v1.9.0.
+- Ruled out: a save area inside MultiTouch's range (`0x7E0000`–`0x7EFFFF` is outside it), missing save code, and missing USB interrupt handlers.
+
+Next test: put the v1.9.0 release file in the slot, then check USB MIDI and saving.
+
+- **Both work:** the catalog build is at fault. Rebuild with `use_local_libs: true` and test again.
+- **Both still fail:** look at how the bootloader hands over to a QSPI firmware.
+
+To test saving: change a setting, wait 5 s without touching anything (it saves 3 s after the last change), then reset.
+
+**TribalTouch: possibly not a fault.** Its README says the instrument boots silent until you quick-tap pads P03–P09 to bring voices in. Test that first. The catalog holds `TribalTouch-Display-V1.bin`, the build for the optional touch display, byte for byte as published. The README says it behaves like the standard build without a display. If tapping gives no sound, flash the same file outside MultiTouch with the Daisy bootloader and compare.
+
+## Proposed direction: a pool and curated packs
+
+Not agreed with Vincent or Synthux yet. Three routes, each solving a different part:
+
+| Route | Pros | Cons |
+|---|---|---|
+| **B. Authors supply the build**, a workflow collects it | The author controls and tests the version. Little upkeep. Works for closed source. | Depends on every author. Inactive projects drop out. |
+| **A. A workflow builds it** | Covers authors who do nothing. New entries appear quickly. | Breaks most often: 5 of 21 need custom build settings. A build that compiles can still fail to play or save. |
+| **Curated packs**, put together by the team | Tested as a set. One file to flash. Fits a residency or a monthly selection. | Manual work each time. Updates wait for the next pack. |
+
+Use all three. Curated packs are what people download, A and B supply the files:
+
+1. **Collect:** take the author's slot-ready file (B). If there is none, build the latest release tag (A).
+2. **Pool:** store each file with its version, date and status: `built`, `tested` or `outdated`. A failed build keeps the last good version.
+3. **Packs:** the team picks from the `tested` files and publishes a fixed set, such as "Official + Residency, Dec 2026". A later build never changes a published pack.
+4. **Build your own:** anyone can pick from the whole pool, with the status visible.
+
+Order of work: one curated pack from the existing files first, since it needs no new automation and shows what the pool has to track. Then B, with the release action from research step 5. Then A, to fill the gaps.
+
+Open questions:
+
+- Who tests and signs off a pack?
+- How often? Suggested: one per residency or per quarter. Monthly is a lot of hardware testing.
+- Do the official firmwares go in? See [the side issue](#side-issue-official-firmwares-in-the-community-directory).
+
 ## Route A: monthly rebuild
 
 ### Hand-written overrides today
@@ -107,7 +158,7 @@ The manual work is one decision per issue: fix or skip. Mentioning the author in
 
 ## Research order
 
-1. **Confirm the slot contract on hardware.** Pack the Nuut and TouchPlaited release files unchanged and run both. Cheapest test, and it proves route B.
+1. **Confirm the slot contract on hardware.** Partly done, see [the test results](#4-does-it-work-on-a-device). Every catalog build loads. Left: the release files, which the test did not cover. Pack the Nuut and TouchPlaited release files unchanged and run both. Cheapest test, and it proves route B.
 2. **Rebuild one firmware at its release tag.** Take TouchSpore or TouchVink at `v0.2.0`, build with `APP_TYPE=BOOT_SRAM`, run it in a slot and compare with Vincent's HEAD build. Shows how much of route A is generic.
 3. **List QSPI use.** Search every repo for `PersistentStorage`, `QSPIHandle` erase and write calls, and fixed addresses. Start with TouchPlaited and TouchSpore. This tells us what the declared field must hold.
 4. **Draft the schema fields.** Something like `firmware.multitouch`: `asset_pattern` for the slot file, `qspi_ranges` it writes, `tested` version, an opt-out, and build hints (`subdir`, linker script) for the cases a script cannot guess. `firmware.asset_pattern` and `min_bootloader` already exist, so this extends a block `flash.js` reads.
@@ -134,3 +185,5 @@ Related: banks map to collections (A Official, B Residency, C Community) with 10
 
 - `build_catalog.py` builds HEAD, so a slot can differ from the release the solo upload uses.
 - `instruments_manifest.json` stores Glór na Sí as `GlÃ³r na SÃ­`. Likely `read_text()` and `write_text()` without `encoding="utf-8"` on a Windows run.
+- The weekly catalog build failed on 2026-12-14. `build-catalog.yml` runs `make -C /tmp/libDaisy ... C_DEFS="-DDAISY_NO_USB_HOST"`. A variable set on the command line replaces libDaisy's own `C_DEFS`, so `STM32H750xx` goes missing and the compile stops at "Please select first the target STM32H7xx device". It only runs when the libDaisy cache is empty. The catalog does not update until this is fixed.
+- The shared libDaisy is upstream's latest commit. TouchPlaited needs the Synthux fork it pins: `use_local_libs: true` should give it that.
