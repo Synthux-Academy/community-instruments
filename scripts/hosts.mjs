@@ -63,23 +63,24 @@ export const HOSTS = {
 /**
  * Run the online checks for one entry.
  * `tokens` maps env var names to values; `fetchImpl` is injectable for tests.
- * Returns [{ file, severity, message }].
+ * Returns [{ file, severity, code, message }]. The code names the problem, so a report can
+ * leave some out (see --summary-skip in validate.mjs).
  */
 export async function checkRepo({ file, data }, { tokens = {}, fetchImpl = fetch } = {}) {
   const out = [];
-  const add = (severity, message) => out.push({ file, severity, message });
+  const add = (severity, code, message) => out.push({ file, severity, code, message });
   const couldNotVerify = (what, res) =>
-    add('warning', `could not verify ${what} for ${data.repo} (${res.networkError ?? `HTTP ${res.status}`}); will not fail the build`);
+    add('warning', 'unverified', `could not verify ${what} for ${data.repo} (${res.networkError ?? `HTTP ${res.status}`}); will not fail the build`);
 
   const { host, owner, name } = parseRepo(data.repo);
   const adapter = HOSTS[host];
   if (!adapter) {
-    add('error', `/repo host "${host}" is not supported`);
+    add('error', 'unsupported-host', `/repo host "${host}" is not supported`);
     return out;
   }
   const token = tokens[adapter.tokenEnv];
   if (adapter.requiresToken && !token) {
-    add('warning', `online checks for ${data.repo} skipped (${adapter.tokenEnv} not set)`);
+    add('warning', 'no-token', `online checks for ${data.repo} skipped (${adapter.tokenEnv} not set)`);
     return out;
   }
 
@@ -88,27 +89,27 @@ export async function checkRepo({ file, data }, { tokens = {}, fetchImpl = fetch
 
   const repo = await api(base);
   if (repo.status === 404) {
-    add('error', `/repo ${data.repo} does not exist or is not public`);
+    add('error', 'not-found', `/repo ${data.repo} does not exist or is not public`);
     return out;
   }
   if (!repo.body) {
     couldNotVerify('repository', repo);
     return out;
   }
-  if (repo.body.private) add('error', `/repo ${data.repo} is private; it must be public`);
-  if (repo.body.archived) add('warning', `/repo ${data.repo} is archived`);
+  if (repo.body.private) add('error', 'private', `/repo ${data.repo} is private; it must be public`);
+  if (repo.body.archived) add('warning', 'archived', `/repo ${data.repo} is archived`);
 
   const readme = await api(adapter.readmePath(base));
   // A 404 here means no README (GitHub) or an empty repository (Codeberg).
   if (readme.status === 404 || (readme.body && !adapter.readmeFound(readme.body))) {
-    add('error', `/repo ${data.repo} has no README`);
+    add('error', 'no-readme', `/repo ${data.repo} has no README`);
   } else if (!readme.body) {
     couldNotVerify('README', readme);
   }
 
   const releases = await api(adapter.releasesPath(base));
   if (Array.isArray(releases.body)) {
-    if (releases.body.length === 0) add('warning', `/repo ${data.repo} has no releases (Upload to device on the directory page needs one)`);
+    if (releases.body.length === 0) add('warning', 'no-releases', `/repo ${data.repo} has no releases (Upload to device on the directory page needs one)`);
   } else {
     couldNotVerify('releases', releases);
   }

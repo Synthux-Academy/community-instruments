@@ -27,6 +27,17 @@ export function displayPath(file) {
   return rel.startsWith('..') ? file : rel.split(path.sep).join('/');
 }
 
+/**
+ * Markdown table of problems for a workflow summary or the link-check issue. Empty when none is left.
+ * `skip` lists problem codes to leave out; the log and annotations still show them.
+ */
+export function markdownSummary(list, { skip = [] } = {}) {
+  const shown = list.filter((p) => !skip.includes(p.code));
+  if (shown.length === 0) return '';
+  const rows = shown.map((p) => `| ${p.severity} | \`${displayPath(p.file)}\` | ${p.message.replaceAll('|', '\\|')} |`);
+  return ['| Severity | File | Problem |', '|---|---|---|', ...rows, ''].join('\n');
+}
+
 let cachedValidators;
 async function getValidators() {
   if (!cachedValidators) {

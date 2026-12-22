@@ -59,7 +59,7 @@ GITHUB_TOKEN=$(gh auth token) node scripts/validate.mjs --dir .pr-check/projects
 - [`validate.yml`](.github/workflows/validate.yml) runs on pull requests (read-only token, `pull_request` trigger). It runs **offline checks only**, so pushing to a PR repeatedly can't use up API rate limits. It also runs the site build as a smoke test and the unit tests.
 - [`check-repos.yml`](.github/workflows/check-repos.yml) is run **manually by a reviewer** (Actions → "Check repos (manual)" → Run workflow → PR number). It checks the repos of the entries the PR changes, at most 10 per run, and writes the result to the job summary. It runs `main`'s scripts and reads the PR's JSON files only as data, so it is safe to use repository secrets.
 - [`pages.yml`](.github/workflows/pages.yml) runs on push to `main`, weekly, and on demand. It validates offline (refusing to publish invalid data), builds `dist/`, and deploys with `actions/deploy-pages`.
-- [`link-check.yml`](.github/workflows/link-check.yml) (optional) checks every listed repo weekly and keeps one tracking issue labelled `link-check` up to date.
+- [`link-check.yml`](.github/workflows/link-check.yml) (optional) checks every listed repo weekly and keeps one tracking issue labelled `link-check` up to date. The issue lists errors and archived repos. Entries without a release and checks that could not run are only in the run log.
 
 **Secrets:** `GITHUB_TOKEN` is provided automatically. `CODEBERG_TOKEN` is optional (a read-only Codeberg token, ideally from a bot account). Without it, Codeberg is queried anonymously.
 

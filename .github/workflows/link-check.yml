@@ -1,5 +1,8 @@
 # Optional (SPEC §6.3): weekly online check of every listed repo. Keeps a single
-# tracking issue (label "link-check") open while problems exist, closes it when clean.
+# tracking issue (label "link-check") open while a listed project needs attention:
+# an error, or an archived repo. Entries without a release and checks that could not
+# run (no-releases, unverified) stay in the run log only, so a known state does not
+# reopen the issue every week. Closes the issue when nothing is left.
 name: Link check
 
 on:
@@ -24,7 +27,7 @@ jobs:
       - name: Check all repos
         id: check
         continue-on-error: true
-        run: node scripts/validate.mjs --all --summary report.md
+        run: node scripts/validate.mjs --all --summary report.md --summary-skip no-releases,unverified
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }} # optional
@@ -38,7 +41,8 @@ jobs:
           issue=$(gh issue list --label link-check --state open --json number --jq '.[0].number // empty')
           if [ -s report.md ]; then
             {
-              echo "The weekly link check found problems with listed projects (errors and warnings, e.g. deleted, private or archived repos)."
+              echo "The weekly link check found listed projects that need attention: errors (such as a deleted or private repo) and archived repos."
+              echo "Entries without a release and checks that could not run are only in the run log."
               echo "See the removal policy in CONTRIBUTING.md. Last run: $RUN_URL"
               echo
               cat report.md
@@ -49,7 +53,7 @@ jobs:
               gh issue create --title "$title" --label link-check --body-file body.md
             fi
           elif [ -n "$issue" ]; then
-            gh issue close "$issue" --comment "All listed projects pass the link check ($RUN_URL)."
+            gh issue close "$issue" --comment "No listed project needs attention ($RUN_URL)."
           fi
       - name: Fail if errors were found
         if: steps.check.outcome == 'failure'

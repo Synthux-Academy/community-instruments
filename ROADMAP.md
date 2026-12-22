@@ -33,6 +33,14 @@ Once both are done: make `FIRMWARE_PROXY` in `simple-touch-labels/flash.js` try 
 - **Once it lands:** move the five project sites into `links`, add TouchBends' web app, and ask each author which link they want as `author.url`.
 - Decide it with the other fields in [A page per firmware](#a-page-per-firmware).
 
+### Firmware in the repository, without a release
+
+Terrarium and TribalTouch (ymillion) keep their `.bin` at the root of the repository and have no release. **Upload to device** then tells the user to find the `.bin` in the repository. ymillion was asked to publish releases and plans a remake of both firmwares, so the entries stay as they are until then.
+
+- **Candidate:** an optional `firmware.file`, the path of the `.bin` in the repository, such as `Terrarium-V1.bin`. GitHub serves repository files with `Access-Control-Allow-Origin: *` (checked 2026-12-22), so `flash.js` could load them without the proxy.
+- **Policy:** decide whether a new entry needs a release. Today a missing release is a warning, and the entry is accepted.
+- The weekly link check leaves "no releases" out of its tracking issue. The run log still lists it.
+
 ### A page per firmware
 
 Today an entry is one card or table row: name, author, description, tags and the repository link. The **Upload to device** dialog repeats that summary and links to the README and releases, but the controls and the manual stay in each repository.
