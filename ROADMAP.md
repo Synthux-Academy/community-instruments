@@ -1,6 +1,10 @@
 # Roadmap
 
-Planned work for the Synthux community directory that has no branch yet. Work in progress has its own plan in [`docs/plans/`](docs/plans/). Updated 2026-12-07.
+Planned work for the Synthux community directory that has no branch yet. Work in progress has its own plan in `docs/plans/` on its branch, listed below. Updated 2026-12-22.
+
+## In progress
+
+- **MultiTouch:** research plan on the [`multitouch`](https://github.com/Synthux-Academy/community-instruments/tree/multitouch) branch ([plan](https://github.com/Synthux-Academy/community-instruments/blob/multitouch/docs/plans/multitouch.md)). Goal: every compatible entry ends up in Vincent's MultiTouch packs without a manual step per firmware. It may need entry fields too, such as which build fits a slot. See [A page per firmware](#a-page-per-firmware).
 
 ## Waiting on Synthux
 
@@ -21,6 +25,14 @@ Once both are done: make `FIRMWARE_PROXY` in `simple-touch-labels/flash.js` try 
 
 ## Ideas
 
+### A field for project links
+
+`author.url` is "a link to your homepage or profile". 5 of 16 entries use it for the project's own site instead: Clessidra, Nuut and Glór na Sí (from the Residency drafts), TouchCreek and TouchPulsar (from their author). TouchBends' web app and manual, `https://vincentltm.github.io/TouchBendsWeb/`, have no place in its entry.
+
+- **Candidate:** an optional `links`, in the same shape as `listing.links` in `simple-touch-labels.json`: up to 4, each an `https://` address or `{ "url", "text" }`. The library can then read both the same way.
+- **Once it lands:** move the five project sites into `links`, add TouchBends' web app, and ask each author which link they want as `author.url`.
+- Decide it with the other fields in [A page per firmware](#a-page-per-firmware).
+
 ### A page per firmware
 
 Today an entry is one card or table row: name, author, description, tags and the repository link. The **Upload to device** dialog repeats that summary and links to the README and releases, but the controls and the manual stay in each repository.
@@ -30,7 +42,9 @@ Today an entry is one card or table row: name, author, description, tags and the
 Questions to settle first:
 
 - **Where it lives:** a generated page per entry on this site (`/<id>/`), or a link to the `simple-touch-labels` library. The library is on Jon's personal site, so a Synthux page would depend on it the same way it depends on the proxy.
-- **What the entry holds:** new optional fields (manual URL, video, sound, images), or read the firmware's own `simple-touch-labels.json` at build time. The label file keeps the data with the author. New fields keep it in this repository's review.
+- **What the entry holds:** new optional fields, or read the firmware's own `simple-touch-labels.json` at build time. The label file keeps the data with the author. New fields keep it in this repository's review. Tags could be the model: the entry holds them, and the library reads the label file's tags only for an entry without them.
+- **Fields to consider:** what the label file's `listing` and `web` blocks hold today: project links, a card image, video, sound, and a browser build for Play.
+- **MultiTouch:** its plan may add fields, such as which build fits a slot (`firmware.hardware` is still unused). Decide both together.
 - **Other platforms:** the label format is for the Simple Touch. Spotykach and Audrey would need their own control maps, or a page without one.
 
 ## Follow-ups
