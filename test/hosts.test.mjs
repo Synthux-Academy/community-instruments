@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkRepo, parseRepo } from '../scripts/hosts.mjs';
+import { markdownSummary } from '../scripts/lib.mjs';
 
 const entry = (repo) => ({ file: 'projects/x.json', data: { id: 'x', repo } });
 
@@ -102,4 +103,27 @@ test('GitHub: private repo and missing README are errors', async () => {
     'error: /repo https://github.com/alice/synth has no README',
   ]);
   assert.equal(calls[0].headers.Authorization, 'Bearer t');
+});
+
+test('warnings carry a code: archived, no-releases, unverified', async () => {
+  const api = 'https://codeberg.org/api/v1/repos/alice/synth';
+  const { fetchImpl } = stubFetch({
+    [api]: [200, { private: false, archived: true }],
+    [`${api}/contents`]: [503, null],
+    [`${api}/releases?limit=1`]: [200, []],
+  });
+  const problems = await checkRepo(entry('https://codeberg.org/alice/synth'), { fetchImpl });
+  assert.deepEqual(problems.map((p) => `${p.severity}:${p.code}`), ['warning:archived', 'warning:unverified', 'warning:no-releases']);
+});
+
+test('link-check summary leaves out skipped codes and keeps errors and archived repos', () => {
+  const p = (severity, code) => ({ file: 'projects/x.json', severity, code, message: `${code} message` });
+  const skip = ['no-releases', 'unverified'];
+  assert.equal(markdownSummary([p('warning', 'no-releases'), p('warning', 'unverified')], { skip }), '');
+  const table = markdownSummary([p('warning', 'no-releases'), p('error', 'not-found'), p('warning', 'archived')], { skip });
+  assert.match(table, /not-found message/);
+  assert.match(table, /archived message/);
+  assert.doesNotMatch(table, /no-releases/);
+  // Without skip, as in check-repos.yml for a reviewer, every problem is listed.
+  assert.match(markdownSummary([p('warning', 'no-releases')]), /no-releases message/);
 });
