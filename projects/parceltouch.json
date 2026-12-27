@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "parceltouch",
+  "name": "ParcelTouch",
+  "description": "Plays the instruments of ParcelTouch by itself, and is the controller and sound for the parcel sorting game in the browser.",
+  "author": { "name": "Jon Waterschoot", "url": "https://github.com/jonwaterschoot" },
+  "repo": "https://github.com/jonwaterschoot/parceltouch",
+  "platform": "touch",
+  "tags": ["synth", "generative", "midi", "experimental"]
+}
